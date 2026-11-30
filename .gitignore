@@ -9,6 +9,8 @@ dist/
 *.log
 
 *.private.asc
+# Written by signed builds (scripts/build_flatpak.py); never commit a key from a local build.
+src/multipak/assets/update-signing.gpg
 
 .claude/
 .copilot/
