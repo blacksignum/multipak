@@ -73,8 +73,6 @@ Manager.
 2. Open it with a Flatpak installer, such as Bazaar, Discover, GNOME Software or
    Warehouse, and click **Install**.
 
-Or, in a terminal: `flatpak install --user multipak-1.1.0-x86_64.flatpak`
-
 ## Updates
 
 Signed updates arrive through your app store, like any other Flatpak. MultiPak tells you

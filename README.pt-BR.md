@@ -73,8 +73,6 @@ O MultiPak é um único Flatpak, com o Assistente de Instalação e o Gerenciado
 2. Abra-o com um instalador de Flatpak, como Bazaar, Discover, GNOME Software ou Warehouse,
    e clique em **Instalar**.
 
-Ou, no terminal: `flatpak install --user multipak-1.1.0-x86_64.flatpak`
-
 ## Atualizações
 
 As atualizações assinadas chegam pela sua loja de aplicativos, como em qualquer outro
