@@ -18,7 +18,7 @@
 - **Installs Android apps** in separate Android 11 or 13 containers using Waydroid.
   Manage the containers in MultiPak and share files between Android and Linux.
 - **Always up to date:** new distribution releases show up on their own, without a
-  MultiPak update (except Slackware and Pisi Linux).
+  MultiPak update (except Slackware, Pisi Linux and Android).
 - **Shows everything before installing**: the application, the container and how sure
   MultiPak is about the choice.
 - **Looks for a Flatpak alternative** in your app store (Bazaar, GNOME Software or KDE

@@ -19,7 +19,7 @@
   o Waydroid. Gerencie os contêineres no MultiPak e compartilhe arquivos entre Android
   e Linux.
 - **Sempre atualizado.** Novas versões das distribuições aparecem automaticamente, sem
-  precisar atualizar o MultiPak (exceto Slackware e Pisi Linux).
+  precisar atualizar o MultiPak (exceto Slackware, Pisi Linux e Android).
 - **Mostra tudo antes de instalar.** Você vê o aplicativo, o contêiner e o grau de
   confiança do MultiPak na escolha.
 - **Procura uma alternativa em Flatpak** na sua loja de aplicativos (Bazaar, GNOME
