@@ -49,6 +49,9 @@ jobs:
           sudo apt-get install -y flatpak flatpak-builder gnupg ostree dbus-x11 squashfs-tools
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak install --user --noninteractive flathub org.kde.Platform//6.11 org.kde.Sdk//6.11 io.qt.PySide.BaseApp//6.11
+          # The disposable migration installation uses the system runtime.
+          sudo flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          sudo flatpak install --system --noninteractive flathub org.kde.Platform//6.11
       - name: Import release signing key
         env:
           PRIVATE_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}

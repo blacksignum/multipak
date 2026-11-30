@@ -81,6 +81,8 @@
   including after Python version changes.
 - Only “Remind me later” postpones update reminders; closing the notice does not.
 - Hide “Show details” when it would only repeat the error message.
+- Show application icons in the launcher and the Application Manager for apps installed in containers.
+- Show the installer's own icon in the taskbar.
 
 ## 1.0.3
 
