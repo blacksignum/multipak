@@ -24,7 +24,12 @@ jobs:
       - run: python -m ruff check .
       - run: python -m ruff format --check .
       - run: python scripts/translations.py
-      - run: python -m pytest
+      - name: Run pytest with unprivileged user namespaces
+        run: |
+          userns_restriction=$(sysctl -n kernel.apparmor_restrict_unprivileged_userns)
+          trap 'sudo sysctl -w "kernel.apparmor_restrict_unprivileged_userns=$userns_restriction"' EXIT
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          python -m pytest
       - run: python -m build
 
   desktop:

@@ -11,8 +11,9 @@ flatpak install --user dist/flatpak/multipak-1.1.0-x86_64.flatpak
 python3 checks/release/verify_flatpak.py --expected-version 1.1.0 --output "$HOME/multipak-smoke"
 ~~~
 
-Checks the version, app ID and file-handler identity, inspects a DEB, and uses two generated AppImages to test
-installation, execution, update and removal with the packaged backend. Records and
+Checks the version, app ID and file-handler identity, that the installer's own launcher is hidden
+and opens no files, inspects a DEB, and uses two generated AppImages to test installation,
+execution, update and removal with the packaged backend. Records and
 shortcuts use temporary directories. Original fixtures and an unrelated sentinel must survive.
 
 `--output` must be under your home. The check replaces `manager.png`, `installer.png`
