@@ -47,22 +47,22 @@ by their contents.
 ## Screenshots
 
 ### Application Manager
-![Application Manager](docs/screenshots/1.1.0/application-manager.png)
+<p align="center"><img src="docs/screenshots/1.1.0/application-manager.png" alt="Application Manager"></p>
 
 ### Installation Wizard
-![Installation Wizard](docs/screenshots/1.1.0/installation-welcome.png)
+<p align="center"><img src="docs/screenshots/1.1.0/installation-welcome.png" alt="Installation Wizard"></p>
 
 ### Installation settings
-![Installation settings](docs/screenshots/1.1.0/installation-settings.png)
+<p align="center"><img src="docs/screenshots/1.1.0/installation-settings.png" alt="Installation settings"></p>
 
 ### Installation summary
-![Installation summary](docs/screenshots/1.1.0/installation-summary.png)
+<p align="center"><img src="docs/screenshots/1.1.0/installation-summary.png" alt="Installation summary"></p>
 
 ### Installation progress
-![Installation progress](docs/screenshots/1.1.0/installation-progress.png)
+<p align="center"><img src="docs/screenshots/1.1.0/installation-progress.png" alt="Installation progress"></p>
 
 ### Installation completed
-![Installation completed](docs/screenshots/1.1.0/installation-completed.png)
+<p align="center"><img src="docs/screenshots/1.1.0/installation-completed.png" alt="Installation completed"></p>
 
 ## Installation
 

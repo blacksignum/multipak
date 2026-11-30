@@ -50,22 +50,22 @@ diferencia pelo conteúdo.
 ## Capturas de tela
 
 ### Gerenciador de Aplicativos
-![Gerenciador de Aplicativos](docs/screenshots/1.1.0/application-manager.png)
+<p align="center"><img src="docs/screenshots/1.1.0/application-manager.png" alt="Gerenciador de Aplicativos"></p>
 
 ### Assistente de Instalação
-![Assistente de Instalação](docs/screenshots/1.1.0/installation-welcome.png)
+<p align="center"><img src="docs/screenshots/1.1.0/installation-welcome.png" alt="Assistente de Instalação"></p>
 
 ### Configurações da instalação
-![Configurações da instalação](docs/screenshots/1.1.0/installation-settings.png)
+<p align="center"><img src="docs/screenshots/1.1.0/installation-settings.png" alt="Configurações da instalação"></p>
 
 ### Resumo da instalação
-![Resumo da instalação](docs/screenshots/1.1.0/installation-summary.png)
+<p align="center"><img src="docs/screenshots/1.1.0/installation-summary.png" alt="Resumo da instalação"></p>
 
 ### Instalação em andamento
-![Instalação em andamento](docs/screenshots/1.1.0/installation-progress.png)
+<p align="center"><img src="docs/screenshots/1.1.0/installation-progress.png" alt="Instalação em andamento"></p>
 
 ### Instalação concluída
-![Instalação concluída](docs/screenshots/1.1.0/installation-completed.png)
+<p align="center"><img src="docs/screenshots/1.1.0/installation-completed.png" alt="Instalação concluída"></p>
 
 ## Instalação
 
