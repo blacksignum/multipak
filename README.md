@@ -50,17 +50,7 @@ by their contents.
 
 <br>
 
-<p align="center"><img src="docs/screenshots/1.1.0/application-manager.png" alt="Application Manager"></p>
-
-<p align="center"><img src="docs/screenshots/1.1.0/installation-welcome.png" alt="Installation Wizard"></p>
-
-<p align="center"><img src="docs/screenshots/1.1.0/installation-settings.png" alt="Installation settings"></p>
-
-<p align="center"><img src="docs/screenshots/1.1.0/installation-summary.png" alt="Installation summary"></p>
-
-<p align="center"><img src="docs/screenshots/1.1.0/installation-progress.png" alt="Installation progress"></p>
-
-<p align="center"><img src="docs/screenshots/1.1.0/installation-completed.png" alt="Installation completed"></p>
+<p align="center"><img src="docs/screenshots/1.1.0/overview.png" alt="MultiPak Application Manager and Installation Wizard"></p>
 
 ## Installation
 

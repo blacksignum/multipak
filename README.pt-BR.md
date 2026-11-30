@@ -6,9 +6,7 @@
 
 <p align="center">O MultiPak é uma ferramenta gráfica para sistemas Linux atômicos que instala pacotes em vários formatos sem alterar o sistema base. Basta abrir um arquivo de pacote e o Assistente de Instalação cuida do resto.</p>
 
-<br>
-
-## Recursos
+##
 
 - **Instala automaticamente pacotes de distribuições** e suas dependências em
   contêineres Distrobox. Veja na tabela abaixo quais distribuições são compatíveis.
@@ -25,7 +23,7 @@
 - **Procura uma alternativa em Flatpak** na sua loja de aplicativos (Bazaar, GNOME
   Software ou KDE Discover) antes da instalação.
 
-## Pacotes suportados
+<br>
 
 <div align="center">
 
@@ -51,19 +49,9 @@
 \* Pacotes do Alpine e aplicativos Android usam a mesma extensão `.apk`; o MultiPak os
 diferencia pelo conteúdo.
 
-## Capturas de tela
+<br>
 
-<p align="center"><img src="docs/screenshots/1.1.0/application-manager.png" alt="Gerenciador de Aplicativos"></p>
-
-<p align="center"><img src="docs/screenshots/1.1.0/installation-welcome.png" alt="Assistente de Instalação"></p>
-
-<p align="center"><img src="docs/screenshots/1.1.0/installation-settings.png" alt="Configurações da instalação"></p>
-
-<p align="center"><img src="docs/screenshots/1.1.0/installation-summary.png" alt="Resumo da instalação"></p>
-
-<p align="center"><img src="docs/screenshots/1.1.0/installation-progress.png" alt="Instalação em andamento"></p>
-
-<p align="center"><img src="docs/screenshots/1.1.0/installation-completed.png" alt="Instalação concluída"></p>
+<p align="center"><img src="docs/screenshots/1.1.0/overview.png" alt="Gerenciador de Aplicativos e Assistente de Instalação do MultiPak"></p>
 
 ## Instalação
 
