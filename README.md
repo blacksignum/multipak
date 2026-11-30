@@ -22,8 +22,6 @@
 - **Looks for a Flatpak alternative** in your app store (Bazaar, GNOME Software or KDE
   Discover) before you install.
 
-##
-
 <div align="center">
 
 | Package | Extensions | How it works |
