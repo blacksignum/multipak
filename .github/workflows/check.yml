@@ -7,7 +7,8 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: ubuntu-latest
+    # Ubuntu 26.04's Bubblewrap profile restricts nested namespaces used by the Snap tests.
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python: ['3.11', '3.13', '3.14', '3.15']
