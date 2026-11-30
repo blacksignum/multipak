@@ -31,7 +31,7 @@
   <url type="bugtracker">https://github.com/blacksignum/multipak/issues</url>
   <screenshots>
     <screenshot type="default">
-      <image type="source" width="800" height="648">https://raw.githubusercontent.com/blacksignum/multipak/main/docs/screenshots/1.1.0/application-manager.png</image>
+      <image type="source" width="958" height="806">https://raw.githubusercontent.com/blacksignum/multipak/main/docs/screenshots/1.1.0/application-manager.png</image>
       <caption>Manage applications, containers and preferences</caption>
       <caption xml:lang="pt_BR">Gerencie aplicativos, contêineres e preferências</caption>
       <caption xml:lang="pt_PT">Gira aplicações, contentores e preferências</caption>

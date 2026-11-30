@@ -2,8 +2,6 @@
 
 [English](README.md) | **Português (Brasil)**
 
-*Em desenvolvimento.*
-
 **MultiPak**
 
 O MultiPak é uma ferramenta gráfica para sistemas Linux atômicos que instala pacotes

@@ -2,8 +2,6 @@
 
 **English** | [Português (Brasil)](README.pt-BR.md)
 
-*In development.*
-
 **MultiPak**
 
 MultiPak is a graphical tool for atomic Linux systems that installs packages in multiple formats without modifying the base system. Just open a package file, and the Installation Wizard handles the rest.
