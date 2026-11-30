@@ -25,8 +25,6 @@
 - **Procura uma alternativa em Flatpak** na sua loja de aplicativos (Bazaar, GNOME
   Software ou KDE Discover) antes da instalação.
 
-<br>
-
 ## Pacotes suportados
 
 <div align="center">
@@ -53,8 +51,6 @@
 \* Pacotes do Alpine e aplicativos Android usam a mesma extensão `.apk`; o MultiPak os
 diferencia pelo conteúdo.
 
-<br>
-
 ## Capturas de tela
 
 <p align="center"><img src="docs/screenshots/1.1.0/application-manager.png" alt="Gerenciador de Aplicativos"></p>
@@ -69,8 +65,6 @@ diferencia pelo conteúdo.
 
 <p align="center"><img src="docs/screenshots/1.1.0/installation-completed.png" alt="Instalação concluída"></p>
 
-<br>
-
 ## Instalação
 
 O MultiPak é um único Flatpak, com o Assistente de Instalação e o Gerenciador de Aplicativos.
@@ -81,16 +75,12 @@ O MultiPak é um único Flatpak, com o Assistente de Instalação e o Gerenciado
 
 Ou, no terminal: `flatpak install --user multipak-1.1.0-x86_64.flatpak`
 
-<br>
-
 ## Atualizações
 
 As atualizações assinadas chegam pela sua loja de aplicativos, como em qualquer outro
 Flatpak. O MultiPak avisa quando sai uma versão nova, e você pode pedir para ser lembrado
 depois. Uma atualização de segurança obrigatória bloqueia novas instalações até o MultiPak
 ser atualizado; você ainda pode ver e desinstalar seus aplicativos.
-
-<br>
 
 ## Compatibilidade
 
@@ -114,8 +104,6 @@ configurações do Waydroid do sistema; criar um contêiner pede autorização e
 Android. A tradução ARM opcional está disponível para o Android 13 em x86_64.
 [Veja como funciona a integração com o Waydroid](docs/howwaydroidintegrationworks.pt-BR.md).
 
-<br>
-
 ## Avisos importantes
 
 - Instale pacotes apenas de fontes em que você confia. Os contêineres Distrobox e os snaps
@@ -130,8 +118,6 @@ Android. A tradução ARM opcional está disponível para o Android 13 em x86_64
   contêiner. A pasta pessoal dele é mantida, a menos que você escolha o contrário.
   [Veja como o MultiPak gerencia os contêineres](docs/howcontainermanagementworks.pt-BR.md).
 
-<br>
-
 ## Documentação
 
 Estes documentos estão em inglês.
@@ -140,8 +126,6 @@ Estes documentos estão em inglês.
 - [Como contribuir](CONTRIBUTING.md)
 - [Desenvolvimento local](docs/development.md)
 - [Arquitetura](docs/architecture.md)
-
-<br>
 
 ## Licença
 
