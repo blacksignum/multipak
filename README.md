@@ -8,6 +8,8 @@
 
 ##
 
+## Features
+
 - **Automatically installs distribution packages** and their dependencies in Distrobox
   containers. The supported distributions are in the table below.
 - **Installs snaps without snapd**, from a file, a link or the Snap Store, background
