@@ -6,8 +6,6 @@
 
 <p align="center">MultiPak is a graphical tool for atomic Linux systems that installs packages in multiple formats without modifying the base system. Just open a package file, and the Installation Wizard handles the rest.</p>
 
-<br>
-
 ##
 
 - **Automatically installs distribution packages** and their dependencies in Distrobox
