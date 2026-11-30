@@ -22,7 +22,7 @@
 - **Looks for a Flatpak alternative** in your app store (Bazaar, GNOME Software or KDE
   Discover) before you install.
 
-<br>
+## Supported packages
 
 <div align="center">
 

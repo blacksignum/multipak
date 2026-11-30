@@ -23,7 +23,7 @@
 - **Procura uma alternativa em Flatpak** na sua loja de aplicativos (Bazaar, GNOME
   Software ou KDE Discover) antes da instalação.
 
-<br>
+## Pacotes suportados
 
 <div align="center">
 
