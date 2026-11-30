@@ -48,7 +48,7 @@
 \* Alpine packages and Android apps share the `.apk` extension; MultiPak tells them apart
 by their contents.
 
-<br>
+## Screenshots
 
 <p align="center"><img src="docs/screenshots/1.1.0/overview.png" alt="MultiPak Application Manager and Installation Wizard"></p>
 

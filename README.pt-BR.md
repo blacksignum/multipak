@@ -49,7 +49,7 @@
 \* Pacotes do Alpine e aplicativos Android usam a mesma extensão `.apk`; o MultiPak os
 diferencia pelo conteúdo.
 
-<br>
+## Capturas de tela
 
 <p align="center"><img src="docs/screenshots/1.1.0/overview.png" alt="Gerenciador de Aplicativos e Assistente de Instalação do MultiPak"></p>
 
