@@ -59,14 +59,14 @@
       <caption xml:lang="es">Revisa los detalles de la instalación antes de continuar</caption>
     </screenshot>
     <screenshot>
-      <image type="source" width="628" height="364">https://raw.githubusercontent.com/blacksignum/multipak/main/docs/screenshots/1.1.0/installation-progress.png</image>
+      <image type="source" width="628" height="409">https://raw.githubusercontent.com/blacksignum/multipak/main/docs/screenshots/1.1.0/installation-progress.png</image>
       <caption>Follow installation progress</caption>
       <caption xml:lang="pt_BR">Acompanhe o progresso da instalação</caption>
       <caption xml:lang="pt_PT">Acompanhe o progresso da instalação</caption>
       <caption xml:lang="es">Sigue el progreso de la instalación</caption>
     </screenshot>
     <screenshot>
-      <image type="source" width="628" height="370">https://raw.githubusercontent.com/blacksignum/multipak/main/docs/screenshots/1.1.0/installation-completed.png</image>
+      <image type="source" width="628" height="404">https://raw.githubusercontent.com/blacksignum/multipak/main/docs/screenshots/1.1.0/installation-completed.png</image>
       <caption>Confirm that the installation is complete</caption>
       <caption xml:lang="pt_BR">Confirme que a instalação terminou</caption>
       <caption xml:lang="pt_PT">Confirme que a instalação foi concluída</caption>
