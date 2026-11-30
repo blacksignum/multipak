@@ -8,7 +8,7 @@
 
 ##
 
-## Features
+<h2 align="center">Features</h2>
 
 - **Automatically installs distribution packages** and their dependencies in Distrobox
   containers. The supported distributions are in the table below.
