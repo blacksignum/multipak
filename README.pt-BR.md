@@ -4,29 +4,28 @@
 
 *Em desenvolvimento.*
 
-O **MultiPak** é uma ferramenta gráfica para sistemas Linux atômicos que instala pacotes
-em múltiplos formatos sem alterar o sistema base.
+**MultiPak**
 
-Apenas abra um arquivo de pacote e o **Assistente de Instalação** cuida do resto. Para
-atualizar ou desinstalar aplicativos, gerenciar a Integração Waydroid e ajustar as
-configurações do MultiPak, acesse o **Gerenciador de Aplicativos** no seu lançador.
+O MultiPak é uma ferramenta gráfica para sistemas Linux atômicos que instala pacotes
+em vários formatos sem alterar o sistema base. Basta abrir um arquivo de pacote e o
+Assistente de Instalação cuida do resto.
 
 ## Recursos
 
 - **Instala automaticamente pacotes de distribuições** e suas dependências em
-  contêineres Distrobox. As distribuições suportadas estão na tabela abaixo.
-- **Instala snaps sem o snapd**, a partir de um arquivo, de um link ou da Snap Store,
-  com serviços em segundo plano incluídos.
-- **Roda AppImages**, mesmo os que precisam de bibliotecas que faltam no seu sistema.
-- **Instala aplicativos Android** em contêineres Android baseados no Waydroid,
-  gerenciados pela Integração Waydroid, cujo visual foi inspirado no
-  [Kontainer](https://github.com/DenysMb/Kontainer).
-- **Sempre atualizado:** novas versões das distribuições aparecem sozinhas, sem precisar
-  atualizar o MultiPak (exceto Slackware e Pisi Linux).
-- **Mostra tudo antes de instalar**: o aplicativo, o contêiner e quão seguro o MultiPak
-  está da escolha.
+  contêineres Distrobox. Veja na tabela abaixo quais distribuições são compatíveis.
+- **Instala snaps sem snapd** a partir de um arquivo, de um link ou da Snap Store,
+  incluindo os serviços em segundo plano.
+- **Executa AppImages**, mesmo quando precisam de bibliotecas que seu sistema não tem.
+- **Instala aplicativos Android** em contêineres separados com Android 11 ou 13 usando
+  o Waydroid. Gerencie os contêineres no MultiPak e compartilhe arquivos entre Android
+  e Linux.
+- **Sempre atualizado.** Novas versões das distribuições aparecem automaticamente, sem
+  precisar atualizar o MultiPak (exceto Slackware e Pisi Linux).
+- **Mostra tudo antes de instalar.** Você vê o aplicativo, o contêiner e o grau de
+  confiança do MultiPak na escolha.
 - **Procura uma alternativa em Flatpak** na sua loja de aplicativos (Bazaar, GNOME
-  Software ou KDE Discover) antes de instalar.
+  Software ou KDE Discover) antes da instalação.
 
 ### Pacotes suportados
 
@@ -45,7 +44,7 @@ configurações do MultiPak, acesse o **Gerenciador de Aplicativos** no seu lan�
 | Puppy Linux | `.pet` | [↗](docs/howpuppycompatibilityworks.pt-BR.md) |
 | Snap | `.snap` | [↗](docs/howsnapcompatibilityworks.pt-BR.md) |
 | AppImage (tipos 1 e 2) | `.AppImage` | [↗](docs/howappimagecompatibilityworks.pt-BR.md) |
-| Android | `.apk`\*, `.apkm`, `.apks`, `.xapk` | — |
+| Android | `.apk`\*, `.apkm`, `.apks`, `.xapk` | [↗](docs/howandroidcompatibilityworks.pt-BR.md) |
 
 \* Pacotes do Alpine e aplicativos Android usam a mesma extensão `.apk`; o MultiPak os
 diferencia pelo conteúdo.
@@ -74,7 +73,7 @@ diferencia pelo conteúdo.
 
 O MultiPak é um único Flatpak, com o Assistente de Instalação e o Gerenciador de Aplicativos.
 
-1. Baixe o arquivo `.flatpak` em [Releases](https://github.com/goulielmos-linux/multipak/releases).
+1. Baixe o arquivo `.flatpak` em [Releases](https://github.com/blacksignum/multipak/releases).
 2. Abra-o com um instalador de Flatpak, como Bazaar, Discover, GNOME Software ou Warehouse,
    e clique em **Instalar**.
 
@@ -104,9 +103,10 @@ Os snaps só precisam do bubblewrap, que o Flatpak já exige; o snapd não é us
 instalar um snap, o MultiPak informa o que não consegue oferecer a ele.
 
 Os aplicativos Android precisam do Waydroid, de uma sessão Wayland, do systemd e do PolicyKit.
-O MultiPak cria os próprios contêineres Android 13 ou Android 11 e nunca altera o Waydroid do
-sistema; criar um contêiner pede autorização e baixa as imagens do Android. A tradução ARM
-opcional está disponível para o Android 13 em x86_64.
+O MultiPak cria os próprios contêineres Android 13 ou Android 11 e não inicializa nem muda as
+configurações do Waydroid do sistema; criar um contêiner pede autorização e baixa as imagens do
+Android. A tradução ARM opcional está disponível para o Android 13 em x86_64.
+[Veja como funciona a integração com o Waydroid](docs/howwaydroidintegrationworks.pt-BR.md).
 
 ## Avisos importantes
 
@@ -120,6 +120,7 @@ opcional está disponível para o Android 13 em x86_64.
   dependências, afetar as atualizações do sistema e exige reiniciar.
 - Quando você desinstala o último aplicativo de um contêiner, o MultiPak oferece apagar o
   contêiner. A pasta pessoal dele é mantida, a menos que você escolha o contrário.
+  [Veja como o MultiPak gerencia os contêineres](docs/howcontainermanagementworks.pt-BR.md).
 
 ## Documentação
 

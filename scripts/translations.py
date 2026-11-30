@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Extract source messages and compile bundled gettext catalogs without extra dependencies."""
 
 import argparse
@@ -24,7 +27,7 @@ def source_messages():
                 and isinstance(node.args[0].value, str)
             ):
                 messages.add(node.args[0].value)
-    for path in (ROOT / "kirigami").glob("*.qml"):
+    for path in (ROOT / "kirigami").rglob("*.qml"):
         for match in re.finditer(r'qsTr\(\s*("(?:\\.|[^"\\])*")', path.read_text()):
             messages.add(json.loads(match[1]))
     return messages
@@ -92,14 +95,23 @@ def placeholders(text):
     return sorted(re.findall(r"\{\d+(?:![ars])?\}|%\d+|%n", text))
 
 
-def compile_catalog(path, messages):
+def validate_catalog(path, messages, *, check_unused=False):
     entries = read_catalog(path)
     missing = messages - entries.keys()
     if missing:
         raise ValueError(f"Missing translations in {path}: {sorted(missing)}")
+    if check_unused:
+        unused = (set(entries) - {""}) - messages
+        if unused:
+            raise ValueError(f"Unused translations in {path}: {sorted(unused)}")
     for source, translation in entries.items():
         if source and (not translation or placeholders(source) != placeholders(translation)):
             raise ValueError(f"Empty translation or changed placeholders in {path}: {source}")
+    return entries
+
+
+def compile_catalog(path, messages):
+    entries = validate_catalog(path, messages)
     items = sorted((s.encode("utf-8"), t.encode("utf-8")) for s, t in entries.items())
     count = len(items)
     offset = 28 + count * 16
@@ -121,7 +133,14 @@ def main():
     parser.add_argument(
         "--template", action="store_true", help="Also update the POT source template"
     )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Validate catalogs without pruning .po files or writing .mo/.pot files",
+    )
     args = parser.parse_args()
+    if args.check and args.template:
+        parser.error("--check cannot be combined with --template")
     messages = source_messages()
     if args.template:
         lines = [
@@ -135,6 +154,10 @@ def main():
             lines += ["msgid " + json.dumps(source, ensure_ascii=False), 'msgstr ""', ""]
         (ROOT / "locales/multipak.pot").write_text("\n".join(lines), encoding="utf-8")
     for path in sorted((ROOT / "locales").glob("*/LC_MESSAGES/multipak.po")):
+        if args.check:
+            validate_catalog(path, messages, check_unused=True)
+            print(f"Verified {path.relative_to(ROOT)} ({len(messages)} source messages)")
+            continue
         if removed := prune_catalog(path, messages):
             print(f"Removed {removed} unused translations from {path.relative_to(ROOT)}")
         compile_catalog(path, messages)

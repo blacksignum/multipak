@@ -74,12 +74,12 @@ Code paths are relative to `src/multipak`.
 | --- | --- |
 | `metadata.py` (`_deb_members`, `_deb_fields`, `parse_control`) | reading the `ar` archive and `control` |
 | `models.py` (`ubuntu-*` and `debian-*` environments) | fallback environments |
-| `catalog.py` (`parse_catalog`, `debian_stable_version`) | releases of the day |
-| `suggestions.py` | Low confidence and the suggestion text |
+| `containers/catalog.py` (`parse_catalog`, `debian_stable_version`) | releases of the day |
+| `integration/suggestions.py` | Low confidence and the suggestion text |
 | `engine.py` (`_install_deb`) | installation with apt |
 | `package_check.py` (`check_apt`, `parse_apt_policy`) | new versions |
-| `guest.py` | state (`dpkg-query`), files and removal |
-| `file_associations.py` | the system's MIME types for `.deb` |
+| `integration/guest.py` | state (`dpkg-query`), files and removal |
+| `integration/file_associations.py` | the system's MIME types for `.deb` |
 
 ### 2.2 Reading the package without running it
 
@@ -109,7 +109,7 @@ number) and resolves `debian-stable` by reading
    `apt-get update` and tries once more. A failure in dpkg or in a package script is
    **never** retried automatically.
 
-### 2.5 Inside the container (`guest.py`)
+### 2.5 Inside the container (`integration/guest.py`)
 
 State: `dpkg-query -W -f=${Status}` (must be `install ok installed`). Files:
 `dpkg-query -L`; the `.desktop` files found become shortcuts. Removal:

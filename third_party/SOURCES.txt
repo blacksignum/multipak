@@ -1,0 +1,98 @@
+Downloaded sources kept in this repository: origin, version and SHA-256.
+
+waydroid/
+  Origin:  https://github.com/waydroid/waydroid
+  Version: 1.6.3, commit 5b7e2e71be3f6bfaaaab3b461251dacaf1ce4991
+  Archive: https://codeload.github.com/waydroid/waydroid/tar.gz/5b7e2e71be3f6bfaaaab3b461251dacaf1ce4991
+  SHA-256: 0e99b4d334939dadc3d4aa8ef951c169ecc462502dcb29dcd71bfdd12f4657a6 (249608 bytes,
+           as GitHub served it on 2026-11-22)
+  Kept: the source and license files for MultiPak's named-instance runtime.
+  The SHA-256 above identifies the original upstream download.
+  The build packages the retained tree, including MultiPak's changes and additions,
+  as waydroid-runtime.tar.gz. See waydroid/MULTIPAK-NOTICE for the file list.
+
+Kept outside third_party/, where the program loads them:
+
+src/multipak/kirigami/assets/breeze/light and dark (except distrobox.svg)
+  Origin:  KDE Breeze icons, https://invent.kde.org/frameworks/breeze-icons
+  Version: 6.31.0 (compared file by file with Fedora's kf6-breeze-icons-6.31.0-1.fc45;
+           dark/ comes from the Breeze Dark theme)
+  License: LGPL-3.0-or-later (breeze/COPYING-ICONS)
+  SHA-256 of each file:
+    aca9da1b9ef52f8c7dc26118fc472d627ddf33d70d9c78c50799d89fbfd5c105  light/arrow-down.svg
+    92d81b54a3bb6fa0a5b05f36f9ad640c34b7dcdb696ac593c75bfdabb9c53123  light/arrow-up.svg
+    f83a42cba550561326cbfc9cde946dba58ab961480f9f9229833fdd271a23efd  light/configure.svg
+    3f890de26a1917146c8d7c144e7b7bce78cbc4eeaf50b99c242e239e2c113b66  light/dialog-information.svg
+    8ee5e6b523320f2a503607005a9b0f9a86fae949c561f5355082d02df1d7d6a5  light/dialog-positive.svg
+    a6f55e775e2eeb9652d5a8c00c065b7b6c1b2322dd44966b7c6c0d8835a3d78a  light/dialog-warning.svg
+    ef1445399ffbcaa8eb43c40705351f157f4a2b1169ace3d294f264a85f295649  light/document-open.svg
+    db0d041d68b70aacba32288b692efb6da5522ff0637c9fc0c61445534ec3b154  light/document-send.svg
+    9dbc241df261592ccb0839937d1b2c220886244c93b0695c0837fad6a78fb0f6  light/edit-copy.svg
+    e74e0ecc0457eb72e2d9d4501bd22918bcf611fb6e5ce40bf9397b499008db7e  light/edit-delete.svg
+    0d310a1fe4a6d122ce1d62208ae1f76af47df5f97e8d7be8ffc68dc7335be0f3  light/folder-snap-symbolic.svg
+    e31855c085a54a64b2091b2605d350539bff767a511bc6983f8793e90f80b9eb  light/go-next-symbolic.svg
+    265068f77e4ebf5d6da67b610e05595e938d4d66daa0f3b3fd68565bff8d5b12  light/help-about.svg
+    ed5dc7639d6ba347f7f11cfd9045069202ad7fbb68f7fbb25c1cb88aecf86c79  light/input-keyboard-symbolic.svg
+    bca3675c272f4ec3302fe85d90d69bf54fb87dccd07181f0a03e616952303933  light/languages.svg
+    7430080fba5b99f13f1c4d83ff0a0f7a66c9716e6f4a111299f140cfbd9f3333  light/list-add.svg
+    ee7e7de40fd4c34fa8dc68929ad70ee699e466379adf076233d9a8391ae20382  light/media-playback-start.svg  (modified: the 22-pixel icon centered on a 24-pixel canvas)
+    f718a0628b9a422ddb1eaf451c2abb2fc8e206cb1c0678989a196b7a4424f9bf  light/media-playback-stop.svg
+    83569863626f35df024ac111e8d975a594c28fbddf3e313862a62ab9375c4786  light/phone.svg  (modified: the 22-pixel icon centered on a 24-pixel canvas)
+    a00801a77f8952bff5cb7d224b127d4e3563cecba03a2e61c07fc6af1ac6657f  light/process-stop-symbolic.svg  (modified: the 22-pixel icon centered on a 24-pixel canvas)
+    64505a01c974432af30fc2f97cd5909d473b6101d9eb13533153166a9d0e74ec  light/security-medium.svg
+    751fd9771da10ae9d5c6c76a2a7134ae61058190047162db42d05460a2a488b2  light/system-software-update.svg
+    0ff9e381102a1778a1b3e3423bad233fe377bd8e6b50c4f10f19ece76702b02b  light/trash-empty.svg
+    ad27523c3eb47c250c57c0c26ce68324ee246b7baba5e26b3878d170c0cbda06  light/user-identity.svg
+    fce869452e475690de017838a8cc9c4b8f6828c86051570aad1c3188908d3747  light/user-online.svg
+    e84b20e934e4cf6c4267e0681fdab974e3353d09c0e66b9522d6cf2541b867b5  light/view-list-text.svg
+    e05412b22f2ad99125fa4899f3b16ce31ac403bd827d7bfc0c2b85f025471286  light/view-more-symbolic.svg  (modified: the 22-pixel icon centered on a 24-pixel canvas)
+    2e6c3d55da92f4ac5c5307ae6e73e57e059b0512712c30b2997e419a272b427f  light/view-refresh.svg
+    d13f26a721725e05a03c24cd448d6fa2e2211b0bc679c8a7778abe5ca5aff5ea  dark/arrow-down.svg
+    86870a69ca9829498e1f80405ab6816ad2e73ae2047aeb0cc4f06aba8d046a5a  dark/arrow-up.svg
+    e40114194f63bb630bccf3cc9baaad7c8ff2f93d12007db601a9f659abe46874  dark/configure.svg
+    53101f0eb152238edb90e0c19c2ecf2fe2e8ecca9fb309c2ff5b8787f29f1795  dark/dialog-information.svg
+    5b5ed2efc84f2f6d7954dc912cdc6381b40829036dae4b8d1b95342e14e15c93  dark/dialog-positive.svg
+    e323247072531ae7eea2e2c56790310f13fe4f62614d9511be0d9a101c2951a1  dark/dialog-warning.svg
+    d19d88c6c88ea53d1f65cb022867116013fb9533b9c0c5534e3ab6424be33b26  dark/document-open.svg
+    641168289c295e5fce11893c9a3f3b7c634a066175105a8e1ac38575d7d98886  dark/document-send.svg
+    6abc099f529648a899100f37bb31ee07aec101b09f0d04a1277311cfd6183c08  dark/edit-copy.svg
+    20bb20c5e29be7f21aaea9fcd25afadaa2c568bc3e256597f1cf213f4cbaf3d1  dark/edit-delete.svg
+    2e45d0570873e6cd2bc4253c7e56e401f6e2adeee2f7e38eba42b67024ddf6e6  dark/folder-snap-symbolic.svg
+    3ec82357dfee039cd66958c735d1776331109e0ab00912756542fe5580c5d451  dark/go-next-symbolic.svg
+    7a4505a254aede2f7bad3febfbdab34440ad53da1ba53700ba6222eb9b49180a  dark/help-about.svg
+    179a67d1a77d07d1ea16a6336e4c719c479aedd8655448c0b400d209bb90ff67  dark/input-keyboard-symbolic.svg
+    4ac8d432375ee3325d6fe8492c41657673553ae13e9f981ba65ab4267d01bff1  dark/languages.svg
+    fa7012ed5b3e1dc8b127f77ec3f2d86b0bf8f920f3f55d63beb16e179d2486e9  dark/list-add.svg
+    4903343e3ee9aefc3d8eacb891e4580eda58675b8ccdd4dd4604bdbad9818ee8  dark/media-playback-start.svg  (modified: the 22-pixel icon centered on a 24-pixel canvas)
+    31c039c86dc46ee21971be63b48e0ba3bce32ce81d2661843267381d13987fd5  dark/media-playback-stop.svg
+    408f5e16521ca98f6707087aea09f7da4e534d668ee28e1a2a0fe5b16db99893  dark/phone.svg  (modified: the 22-pixel icon centered on a 24-pixel canvas)
+    a00801a77f8952bff5cb7d224b127d4e3563cecba03a2e61c07fc6af1ac6657f  dark/process-stop-symbolic.svg  (modified: the 22-pixel icon centered on a 24-pixel canvas)
+    43e0398cfade0f1b209f2fde7ea39a3d7c4f5228d449c2fbf8f3a4f81458de53  dark/security-medium.svg
+    2f86278fded5d8a2efcc881341cd578c744dfcab2aebdbaaac165338e31469a8  dark/system-software-update.svg
+    f54eb13fa243131d21d8c8c2bf3d6b0104c91a4bb53f448ee41b6414dbb33884  dark/trash-empty.svg
+    bf9134e1cb991a19199e3c629e930e0f691cdb51b179efc4c2be2cb858c94392  dark/user-identity.svg
+    fce869452e475690de017838a8cc9c4b8f6828c86051570aad1c3188908d3747  dark/user-online.svg
+    5487cb73c1f037abfa542f1f97c9c92fb53fd41665dda95d2dfd9eb00d1ad0d2  dark/view-list-text.svg
+    04615c0a0b280e7e538e45ac0d6624001598bfa3925cd4f44713eb9e38e7092c  dark/view-more-symbolic.svg  (modified: the 22-pixel icon centered on a 24-pixel canvas)
+    9e05d59458365a4c65b2bb694cafc755f83c22bd5f24613c3629d9c6d815bebf  dark/view-refresh.svg
+
+src/multipak/kirigami/assets/waydroid.png
+  Origin: https://commons.wikimedia.org/wiki/File:Waydroid.png
+  License: GPL-3.0-only
+  SHA-256: afd21759812e0fac6a439fa7ac1d02caa79ca70d3f727f52b0aac3dd79c4a4e1
+
+src/multipak/kirigami/assets/breeze/light/distrobox.svg and dark/distrobox.svg
+  Origin: https://github.com/89luca89/distrobox/tree/71cf8295fb74bb2805904cb3fb497556331ec169/docs/assets/brand/svg
+  License: GNU GPL version 3 (see NOTICE)
+  SHA-256 of each file:
+    0136eeefb06d687f5c5d8452fcaabc4d51b0a54901254d7749bce39bee6031ec  light/distrobox.svg
+    1d12345926e9c20b822a9b82608b4f8338a7ad4bdf9c302876c62d86d2335fd4  dark/distrobox.svg
+
+src/multipak/assets/slackware-gpg-key.asc
+  Origin:  the Slackware 15.0 tree, http://www.slackware.com/
+  Version: fingerprint EC56 49DA 401E 22AB FA67 36EF 6A44 63C0 4010 2233
+  SHA-256: 82af92f3a9abdae815534912e7c438f1bad50b8516bb8d75fe9e08444f727daf
+
+Downloaded only when the Flatpak is built, not kept here: RPM, Lua, popt, squashfs-tools and
+python-zstandard. packaging/io.github.blacksignum.multipak.json lists the address and
+SHA-256 of each.

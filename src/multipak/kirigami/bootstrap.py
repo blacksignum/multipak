@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Load MultiPak alongside the Qt bindings provided by its execution environment."""
 
 import importlib.util
@@ -22,14 +25,27 @@ try:
         sys.argv.remove("--manager")
         from multipak.kirigami.manager import main
     else:
-        from multipak.android_link_choice import scheme_of
-
-        if len(sys.argv) == 2 and scheme_of(sys.argv[1]):
-            # An Android app's address that another program also opens ("Ask every time").
-            from multipak.kirigami.link_choice import main
-        else:
-            from multipak.kirigami.main import main
+        from multipak.kirigami.main import main
 except ImportError as error:
     raise SystemExit(tr("MultiPak could not load its interface: {0}").format(error)) from error
+
+if "--preview" not in sys.argv[1:]:
+    import logging
+
+    from multipak.integration.desktop import migrate_shortcut_names
+    from multipak.store import Store
+
+    try:
+        migrate_shortcut_names(Store())
+        import threading
+
+        from multipak.android.instances import sync_shortcuts
+        from multipak.process import Runner
+
+        sync_shortcuts(Runner(threading.Event(), logging.info))
+    except (OSError, RuntimeError, ValueError):
+        logging.getLogger(__name__).warning(
+            "Could not synchronize desktop shortcuts", exc_info=True
+        )
 
 raise SystemExit(main())

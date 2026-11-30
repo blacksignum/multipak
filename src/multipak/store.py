@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Atomic journals, a single-writer lock, and strictly scoped application data."""
 
 import dataclasses

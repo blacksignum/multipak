@@ -1,9 +1,10 @@
 #!/bin/sh
-# MultiPak: prepare a SliTaz image before Distrobox sets it up.
-# Distrobox does not know the tazpkg package manager, so this pre-init hook installs
-# what Distrobox and MultiPak need and then marks the basic setup as done.
-# With --upgrade, it updates the container instead, as distrobox upgrade cannot.
-# With --recharge, it refreshes the package lists before an installation.
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# MultiPak: pre-init hook for a SliTaz image. Distrobox does not know tazpkg, so this
+# installs what Distrobox and MultiPak need and marks the basic setup as done.
+# --upgrade updates the container; --recharge refreshes the package lists.
 command -v tazpkg > /dev/null 2>&1 || exit 0
 [ "$1" = "" ] && [ -e /.containersetupdone ] && exit 0
 set -e

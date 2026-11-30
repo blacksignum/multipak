@@ -1,12 +1,10 @@
 #!/bin/sh
-# MultiPak: prepare an Alpine Linux environment before installing an application.
-#
-# Distrobox already knows apk and installs what it needs. This script, run with sudo
-# before each installation, adds what desktop programs miss in Alpine's minimal image:
-#   - translations: Alpine splits them into name-lang packages, installed automatically
-#     with each program once the "lang" package is present; musl-locales translates the
-#     C library's own messages;
-#   - a GTK 3 setting that follows the host's dark preference (see gtk_preference).
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# MultiPak: prepare an Alpine Linux environment before each installation (run with
+# sudo): translations, and a GTK 3 setting that follows the host's dark preference.
+# Details: docs/howalpinecompatibilityworks.pt-BR.md, "Notas do código".
 set -u
 
 # Programs built with GTK 3 fall back to light Adwaita, while the host may send them an

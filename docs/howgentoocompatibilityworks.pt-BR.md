@@ -73,13 +73,13 @@ Caminhos de código são relativos a `src/multipak`.
 
 | Módulo | Papel |
 | --- | --- |
-| `gentoo.py` | leitor, `is_candidate`, `dependency_lines` |
+| `packages/gentoo.py` | leitor, `is_candidate`, `dependency_lines` |
 | `metadata.py` | detecção depois do Arch, antes do Slackware |
 | `models.py` (`GENTOO_ENVIRONMENT`) | `gentoo-rolling`, `MultiPak-Gentoo-Linux` |
 | `engine.py` (`gentoo_setup_hook`, `_install_gentoo`) | hook e instalação |
 | `assets/gentoo-setup.sh` | hook, `--sync`, `--install`, `--upgrade` |
-| `guest.py` (`gentoo_entries`, `gentoo_files`, `gentoo_dependents`) | banco `/var/db/pkg` |
-| `container_progress.py` | `>>> Emerging [binary] (N of M)` → porcentagem |
+| `integration/guest.py` (`gentoo_entries`, `gentoo_files`, `gentoo_dependents`) | banco `/var/db/pkg` |
+| `containers/progress.py` | `>>> Emerging [binary] (N of M)` → porcentagem |
 | `updates.py` (`SCRIPTS["gentoo"]`) | atualização |
 | `assets/multipak-gentoo.xml` | MIME `application/x-gentoo-binary-package` (`*.gpkg.tar`) |
 
@@ -89,7 +89,7 @@ Caminhos de código são relativos a `src/multipak`.
 `metadata.tar.*` é descomprimido em memória (zstd pelo `python-zstandard` do Flatpak,
 xz, gzip…). As assinaturas `.sig` não são verificadas na leitura.
 `dependency_lines` junta `|| ( a b )` como "a ou b" e ignora condições de USE e
-bloqueios `!`. Dica `gentoo-rolling`, confiança **Alta**.
+bloqueios `!`. Dica `gentoo-rolling`, confiança **Forte**.
 
 ### 2.3 Pre-init hook (`gentoo-setup.sh` sem opção)
 
@@ -105,8 +105,8 @@ bloqueios `!`. Dica `gentoo-rolling`, confiança **Alta**.
 6. Cópia em `/usr/libexec/multipak-gentoo-setup.sh` e `/.containersetupdone` (o
    Distrobox pula a etapa de pacotes; o Python 3 já vem no stage3).
 
-`--binpkg-respect-use=n` foi descartado: puxava binários com `abi_x86_32` e exigia
-mudar USE.
+O MultiPak não usa `--binpkg-respect-use=n`: com essa opção, o `emerge` puxa binários com
+`abi_x86_32` e exige mudar USE.
 
 ### 2.4 Instalação (`engine._install_gentoo`)
 
@@ -121,7 +121,7 @@ O `emerge` só aceita um arquivo **dentro do PKGDIR, no caminho que ele mesmo da
    --with-bdeps=n <arquivo>` e limpa o cache de binários. O nome original do arquivo não
    importa.
 
-### 2.5 No contêiner (`guest.py`)
+### 2.5 No contêiner (`integration/guest.py`)
 
 `/var/db/pkg/<cat>/<PF>/`: `CONTENTS` (`obj CAMINHO MD5 MTIME`; o caminho pode ter
 espaços) para os arquivos; `RDEPEND`/`PDEPEND` já avaliados para os dependentes. Sem
@@ -146,3 +146,18 @@ limpeza do cache.
 - `~/.local/share/multipak/installations/<id>/installation.log`.
 - `distrobox enter MultiPak-Gentoo-Linux -- eselect profile show`.
 - Ver se algo foi compilado: `/var/log/emerge.log` no contêiner.
+
+## 3. Notas do código
+
+Detalhes que saíram dos comentários do código, para os cabeçalhos ficarem curtos.
+
+### `src/multipak/assets/gentoo-setup.sh`
+
+Sem este gancho de pré-inicialização, o Distrobox compilaria os pacotes básicos dele a partir do
+código-fonte. O gancho baixa a árvore de pacotes, troca para o perfil de desktop, liga os pacotes
+binários oficiais do Gentoo, instala o que o Distrobox e o MultiPak precisam e marca a
+configuração básica como feita.
+
+- `--sync`: atualiza a árvore de pacotes antes de uma instalação, no máximo uma vez por dia.
+- `--install ARQUIVO CATEGORIA PF`: instala um `.gpkg.tar` e as dependências dele.
+- `--upgrade`: atualiza o contêiner, o que o `distrobox upgrade` não consegue.

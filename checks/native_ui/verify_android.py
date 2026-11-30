@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Check Android installer UI with a real APK and a simulated installation."""
 
 import os
@@ -5,8 +8,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+from arguments import arguments
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-os.environ.setdefault("MULTIPAK_LANGUAGE", "en")
+os.environ["MULTIPAK_LANGUAGE"] = "en"
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtCore import QEvent, QObject, QPointF, Qt  # noqa: E402
@@ -14,7 +19,7 @@ from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from multipak import host  # noqa: E402
-from multipak.android_bundle import inspect_android  # noqa: E402
+from multipak.android.bundle import inspect_android  # noqa: E402
 from multipak.kirigami.live import LiveInstaller  # noqa: E402
 from multipak.kirigami.main import create_window  # noqa: E402
 from multipak.localization import tr  # noqa: E402
@@ -55,7 +60,8 @@ def factory(store, operation, parent):
 
 
 def main():
-    apk, output = map(Path, sys.argv[1:])
+    args = arguments(apk=True)
+    apk, output = args.apk, args.output
     output.mkdir(parents=True, exist_ok=True)
     host.is_flatpak = lambda: False
     app = QApplication([])

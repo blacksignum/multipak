@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Exercise per-container actions and dialogs with a simulated Android backend."""
 
 import os
@@ -6,29 +9,32 @@ import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
+from arguments import arguments
+
 PROJECT = Path(__file__).resolve().parents[2]
 if not os.environ.get("MULTIPAK_CHECK_INSTALLED"):
     sys.path.insert(0, str(PROJECT / "src"))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-os.environ.setdefault("MULTIPAK_LANGUAGE", "pt_BR")
+os.environ["MULTIPAK_LANGUAGE"] = "en"
 os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
 from PySide6.QtCore import QEvent, QMetaObject, QObject, QPointF, Qt  # noqa: E402
 from PySide6.QtQuick import QQuickItem  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from multipak import android_instances as environments  # noqa: E402
+from multipak.android import instances as environments  # noqa: E402
 from multipak.kirigami.manager import Manager, create_manager  # noqa: E402
 from multipak.store import Store  # noqa: E402
 from multipak.worker import Worker  # noqa: E402
 
 
 def main():
+    args = arguments()
     app = QApplication([])
     app.setQuitOnLastWindowClosed(False)
     app.setStyle("Breeze")
-    output = PROJECT.parent / "work/android-mode-ui"
-    output.mkdir(exist_ok=True)
+    output = args.output
+    output.mkdir(parents=True, exist_ok=True)
     entries = [
         dict(id="androida", label="MultiPak-Android-13", version="Android 13", initialized=True),
         dict(id="androidb", label="Jogos", version="Android 13", initialized=True),
@@ -91,7 +97,7 @@ def main():
 
     def upgrade(runner, identifier, *, progress):
         calls.append(("upgrade", identifier))
-        progress(-1, "Verificando atualização…")
+        progress(-1, "Checking for updates…")
         if update_mode[0] == "failed":
             raise RuntimeError("Simulated update failure")
         return update_mode[0] == "updated"
@@ -119,7 +125,12 @@ def main():
         )
         engine, manager, window = create_manager(app, manager)
         manager.android.worker_factory = factory
-        manager.openAndroidEnvironments()
+        QTest.qWait(500)
+        navigation = window.findChild(QObject, "managerNav_waydroid")
+        point = navigation.mapToScene(
+            QPointF(navigation.width() / 2, navigation.height() / 2)
+        ).toPoint()
+        QTest.mouseClick(window, Qt.LeftButton, Qt.NoModifier, point)
         wait(lambda: not manager.busy)
         QTest.qWait(200)
         page = window.property("currentPage")
@@ -144,6 +155,7 @@ def main():
             QTest.qWait(120)
 
         assert [r["state"] for r in manager.android.rows] == ["frozen", "stopped", "uninitialized"]
+        manager.android.refreshStats()
         wait(lambda: "androida" in manager.android.stats)
         assert manager.android.stats["androida"]["cpu"].startswith("0")
         assert manager.android.stats["androida"]["memory"]
@@ -176,12 +188,12 @@ def main():
         QMetaObject.invokeMethod(update_dialog, "accept")
         wait(lambda: not manager.busy)
         assert calls[-1] == ("upgrade", "androidb")
-        assert manager.android.status == "Contêiner Android atualizado."
+        assert manager.android.status == "Android container updated."
         assert len(manager.android.rows) == 3
         update_mode[0] = "current"
         manager.android.updateInstance("androidb")
         wait(lambda: not manager.busy)
-        assert manager.android.status == "O contêiner Android já está atualizado."
+        assert manager.android.status == "The Android container is already up to date."
         update_mode[0] = "failed"
         manager.android.updateInstance("androidb")
         wait(lambda: not manager.busy)
@@ -204,11 +216,11 @@ def main():
         assert find("androidManagerName").property("text") == ""
         assert not find("androidManagerCreate").property("enabled")
         find("androidManagerProfile").setProperty("currentIndex", 1)
-        find("androidManagerName").setProperty("text", "Android de testes")
+        find("androidManagerName").setProperty("text", "Test Android")
         assert window.grabWindow().save(str(output / "android-container-create.png"))
         click("androidManagerCreate")
         wait(lambda: not manager.busy)
-        assert calls[-1] == ("create", "android-11", "Android de testes")
+        assert calls[-1] == ("create", "android-11", "Test Android")
         assert not dialog.property("opened")
         # Confirm the selected card and data option; preserve unrelated containers.
         click("androidManagerMore0")
@@ -227,7 +239,7 @@ def main():
         wait(lambda: not manager.busy)
         assert manager.android.hasError and "Simulated" in manager.android.status
         assert len(manager.android.rows) == 3
-        manager.android._log("Registro de uma operação simulada.\nNenhum Android foi alterado.")
+        manager.android._log("Simulated operation log.")
         QTest.qWait(200)
         assert not find("androidManagerLogView").isVisible()
         assert window.grabWindow().save(str(output / "android-details-collapsed.png"))
@@ -236,6 +248,19 @@ def main():
         assert window.grabWindow().save(str(output / "android-details-expanded.png"))
         click("androidManagerDetailsButton")
         assert not find("androidManagerLogView").isVisible()
+        # One status block and one details button for the whole section: the Linux
+        # containers' progress and log join the Android ones.
+        manager.distrobox._progress(-1, "Simulated Linux operation")
+        manager.distrobox._log("Simulated Linux log.")
+        QTest.qWait(200)
+        assert find("distroboxManagerStatus").isVisible()
+        assert find("distroboxManagerStatus").property("text") == "Simulated Linux operation"
+        click("androidManagerDetailsButton")
+        log = find("androidManagerLogView").property("text")
+        assert "Simulated Linux log." in log and "Simulated operation log." in log
+        assert find("androidManagerDetailsButton").isVisible()
+        assert not find("distroboxDetailsButton").isVisible()
+        click("androidManagerDetailsButton")
         window.close()
         engine.deleteLater()
         app.sendPostedEvents(None, QEvent.DeferredDelete)

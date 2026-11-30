@@ -79,11 +79,11 @@ Code paths are relative to `src/multipak`.
 
 | Module | Role |
 | --- | --- |
-| `slackware.py` | file name, `slack-desc`, `slack-required`, `install_name` |
+| `packages/slackware.py` | file name, `slack-desc`, `slack-required`, `install_name` |
 | `metadata.py` | detection after Arch, Puppy and Gentoo |
 | `models.py` (`FULL_VARIANT`, `FULL_LABEL`, `slackware-15.0[-full]` environments) | environments |
 | `engine.py` (`slackware_key_hook`, `_install_slackware`) | key and installation |
-| `guest.py` (`slackware_dependencies`, `missing_libraries`, `slackware_providers`) | ldd + file lists |
+| `integration/guest.py` (`slackware_dependencies`, `missing_libraries`, `slackware_providers`) | ldd + file lists |
 | `assets/slackware-gpg-key.asc` | official public key (EC56 49DA 401E 22AB FA67 36EF 6A44 63C0 4010 2233) |
 | `assets/multipak-slackware.xml` | MIME for `.txz`/`.tgz` with a package name |
 | `kirigami/EnvironmentPage.qml`, `DependenciesDialog.qml` | light/full choice and dependencies |
@@ -104,7 +104,7 @@ Accepted architectures: the machine's, `noarch` and `fw` (firmware). Hint
 home keyring (used by Distrobox's setup) and root's (used later by `sudo slackpkg`).
 Slackware has no `/usr/lib/os-release`; `read_os_release` falls back to
 `/etc/os-release`. The full environment gets the `FULL_LABEL` label. Slackware 15.0's
-Python is 3.9: `guest.py` uses `from __future__ import annotations`.
+Python is 3.9: `integration/guest.py` uses `from __future__ import annotations`.
 
 ### 2.4 Installation (`engine._install_slackware`)
 
@@ -122,7 +122,7 @@ Python is 3.9: `guest.py` uses `from __future__ import annotations`.
      `slackpkg install` exits with 20 when there is nothing to install.
 4. Libraries not found → a warning to use the full environment.
 
-### 2.5 Inside the container (`guest.py`)
+### 2.5 Inside the container (`integration/guest.py`)
 
 `/var/log/packages/<name>-<version>-<arch>-<build>` for state and files. New versions:
 compares `/var/log/packages` with `/var/lib/slackpkg/pkglist`. Removal: `/sbin/removepkg

@@ -24,7 +24,7 @@ Por isso não basta "saber instalar RPM": é preciso saber **de onde** ele veio.
    *Distribution*, como "openSUSE Tumbleweed" ou "ALT p11". Se o cabeçalho não disser
    nada, tenta o nome do arquivo.
 3. **Sugere o ambiente:** a distribuição e a release encontradas, com o grau de
-   confiança (Alta, Média ou Baixa) explicado na tela. Sem nenhuma pista, usa o Fedora
+   confiança (Forte, Média ou Fraca) explicado na tela. Sem nenhuma pista, usa o Fedora
    estável mais novo.
 4. **Instala com o gerenciador certo:** dnf no Fedora e no Mageia, zypper no openSUSE,
    apt-get (APT-RPM) no ALT. As dependências vêm dos repositórios da distribuição.
@@ -49,7 +49,7 @@ não é oferecido: o contêiner dele não se distingue de uma estável futura.
 
 Antes de cada instalação RPM, em todas as quatro distribuições, o MultiPak adiciona
 um tema de ícones, o leitor de SVG e os temas Breeze do GTK 2 e 3, e segue o tema claro
-ou escuro do computador, inclusive em programas GTK 2. Sem isso, o openSUSE mostrava
+ou escuro do computador, inclusive em programas GTK 2. Sem isso, o openSUSE mostraria
 ícones quebrados na barra.
 
 ### 1.5 Assinatura
@@ -81,7 +81,7 @@ afetar as atualizações do sistema, e só vale depois de reiniciar.
 ### 1.8 O que (ainda) não funciona
 
 - Pacotes de RHEL, Rocky, Alma, Nobara: sem pista no cabeçalho, vão para o Fedora com
-  confiança Baixa e um texto que explica o risco.
+  confiança Fraca e um texto que explica o risco.
 - Mageia Cauldron.
 
 ---
@@ -96,12 +96,12 @@ Caminhos de código são relativos a `src/multipak`.
 | --- | --- |
 | `metadata.py` (`inspect_package`, `rpm_release_hints`, `rpm_metadata_hint`) | leitura do cabeçalho e dica de origem |
 | `models.py` (`rpm_environment`, `RPM_FAMILY_ENVIRONMENTS`, `container_title`) | ambientes e nomes |
-| `catalog.py` (`REPOSITORIES`, `registry_tags`, `rpm_family_profiles`, `rpm_package_environment`) | releases do dia e escolha |
-| `environments.py` (`release_identity`) | `opensuse-leap`/`-tumbleweed` → `opensuse`; `altlinux` → `alt` + ramo |
+| `containers/catalog.py` (`REPOSITORIES`, `registry_tags`, `rpm_family_profiles`, `rpm_package_environment`) | releases do dia e escolha |
+| `containers/environments.py` (`release_identity`) | `opensuse-leap`/`-tumbleweed` → `opensuse`; `altlinux` → `alt` + ramo |
 | `engine.py` (`_install_rpm`, `_install_dnf`, `_install_zypper`, `_install_apt_rpm`, `MAGEIA_SETUP_HOOK`) | instalação |
 | `assets/rpm-setup.sh` | `--prepare`: ícones, Breeze GTK, tema claro/escuro |
-| `suggestions.py` (`rpm_family_details`) | confiança e texto com o gerenciador |
-| `system.py` | instalação direta pelo rpm-ostree |
+| `integration/suggestions.py` (`rpm_family_details`) | confiança e texto com o gerenciador |
+| `system/installer.py` | instalação direta pelo rpm-ostree |
 
 ### 2.2 Leitura
 
@@ -128,8 +128,8 @@ resposta vira dica com origem `filename` (confiança Média).
   (Mageia 9, Leap 16.0, ALT p10; Leap 42.x ignorada) + a linha contínua.
 - `rpm_package_environment`: exata; só a família → estável mais nova; mais nova que as
   estáveis → linha contínua ou estável mais nova; antiga → ela mesma.
-- `suggestions.rpm_family_details`: **Alta** quando bate (cita o gerenciador),
-  **Média** sem release ou com release mais nova, **Baixa** se a família não pôde ser
+- `suggestions.rpm_family_details`: **Forte** quando bate (cita o gerenciador),
+  **Média** sem release ou com release mais nova, **Fraca** se a família não pôde ser
   oferecida.
 
 ### 2.5 Criação do contêiner
@@ -156,7 +156,7 @@ faz `dnf reinstall glibc`.
      --auto-agree-with-licenses`.
    - **ALT**: `apt-get update` e `apt-get -y install <arquivo>`.
 
-### 2.7 No contêiner (`guest.py`)
+### 2.7 No contêiner (`integration/guest.py`)
 
 Estado `rpm -q`, arquivos `rpm -ql`, remoção `rpm -e` (com as checagens de dependência
 do rpm; dependências não são removidas junto).
@@ -182,3 +182,21 @@ reaproveitado se família e release baterem.
 - `distrobox enter MultiPak-openSUSE-Tumbleweed -- rpm -qi <nome>`.
 - Biblioteca faltando: veja a confiança na tela de ambiente e escolha outra release na
   lista avançada.
+
+## 3. Notas do código
+
+Detalhes que saíram dos comentários do código, para os cabeçalhos ficarem curtos.
+
+### `src/multipak/assets/rpm-setup.sh`
+
+O Distrobox conhece esses gerenciadores de pacotes e instala o que precisa, mas as imagens deles
+não têm o tema GTK Breeze, e a do openSUSE também não tem tema de ícones nem o carregador de SVG.
+Sem isso, os aplicativos mostram ícones quebrados na barra de ferramentas e ignoram o tema escuro
+do computador. O script:
+
+- acrescenta um tema de ícones, o carregador de SVG e os temas GTK 2 e 3 do Breeze, quando a
+  distribuição os tem. Eles não são essenciais: o aplicativo é instalado mesmo sem eles;
+- segue a preferência de tema escuro do usuário do computador: no GTK 3 por
+  `gtk-application-prefer-dark-theme`, no GTK 2 incluindo o Breeze ou o Breeze-Dark. O XSETTINGS
+  do computador envia um nome de tema vazio, então um nome de tema GTK 2 seria ignorado; um
+  `gtkrc` incluído não é.

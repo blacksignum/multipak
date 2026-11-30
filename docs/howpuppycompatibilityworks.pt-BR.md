@@ -28,7 +28,7 @@ pacote como qualquer outro.
    lê só o `pet.specs`. A arquitetura vem dos próprios programas (ELF).
 2. **Sugere o ambiente:** Slackware 15.0, Debian 12, Ubuntu 20.04, 22.04 ou 24.04,
    conforme o `pet.specs`. Se a ficha não disser, ou disser algo que o MultiPak não
-   oferece, sugere Debian 12 com confiança **Baixa** e um aviso.
+   oferece, sugere Debian 12 com confiança **Fraca** e um aviso.
 3. **Converte:** reescreve o pacote com dono root, sem bits setuid, diretórios 755 e
    sem o `pet.specs`. No Slackware vira `nome-versão-arch-1_pet.txz`; no Debian/Ubuntu,
    um `.deb` com nome em minúsculas.
@@ -51,7 +51,7 @@ versão nova a partir do arquivo.
 ### 1.5 O que (ainda) não funciona
 
 - `.pet` de 32 bits (recusados).
-- Bases antigas (tahr, xenial, slacko 14.x) ficam com confiança Baixa.
+- Bases antigas (tahr, xenial, slacko 14.x) ficam com confiança Fraca.
 - Bibliotecas que o próprio Puppy oferece em outros `.pet` (ex.: `libgoffice` do
   S15Pup) não existem na distribuição: o MultiPak avisa para instalar esses `.pet`
   antes, no mesmo ambiente.
@@ -70,13 +70,13 @@ Caminhos de código são relativos a `src/multipak`.
 
 | Módulo | Papel |
 | --- | --- |
-| `puppy.py` | leitura, md5, `compatible_environment`, `to_slackware`, `to_deb`, nomes |
+| `packages/puppy.py` | leitura, md5, `compatible_environment`, `to_slackware`, `to_deb`, nomes |
 | `metadata.py` | detecção depois do Arch e antes do Gentoo; dica pela ficha |
 | `models.py` (`package_environment_kinds`, `package_profiles`) | o `.pet` vê ambientes `slackware` e `deb` |
 | `engine.py` (`install`, `_convert_puppy`, `_puppy_deb_dependencies`) | cópia, conversão e dependências |
-| `guest.py` (`puppy_deb_dependencies`, `run_puppy_script`, `slackware_dependencies`) | ldd, apt-file, scripts |
-| `suggestions.py` | Alta quando bate com a ficha; Baixa com o ambiente sugerido |
-| `package_icons.py` | ícone lido de dentro do `.pet` |
+| `integration/guest.py` (`puppy_deb_dependencies`, `run_puppy_script`, `slackware_dependencies`) | ldd, apt-file, scripts |
+| `integration/suggestions.py` | Forte quando bate com a ficha; Fraca com o ambiente sugerido |
+| `integration/package_icons.py` | ícone lido de dentro do `.pet` |
 | `assets/multipak-puppy.xml` | MIME `application/x-puppy-pet` (`*.pet`) |
 
 ### 2.2 Leitura
@@ -93,7 +93,7 @@ A versão perde o sufixo do Puppy (`3.0.4-x86_64_s84` → `3.0.4`). Arquitetura 
 `debian|bookworm`/`12` → `debian-12`; `ubuntu|focal`/`jammy`/`noble` →
 20.04/22.04/24.04. Devuan e desconhecidos dão "" → `debian-12` com origem `default`. Com
 distribuição na ficha, `package_profiles` mostra só os ambientes daquela família (ex.:
-`slackware64|14.0` → Slackware 15.0, confiança Baixa).
+`slackware64|14.0` → Slackware 15.0, confiança Fraca).
 
 ### 2.4 Conversão (`engine._convert_puppy`)
 
@@ -137,3 +137,15 @@ Ambos com `timeout 300` e `cd /`. Depois disso a transação é Slackware ou DEB
   bibliotecas faltando, falha de pinstall).
 - Debian/Ubuntu: `dpkg -s <nome>` no contêiner mostra o `Depends` gerado.
 - Slackware: `/var/log/packages/<nome>-…_pet` no contêiner.
+
+## 3. Notas do código
+
+Detalhes que saíram dos comentários do código, para os cabeçalhos ficarem curtos.
+
+### `src/multipak/packages/puppy.py`
+
+O Puppy Linux é feito com pacotes de outra distribuição: o BookwormPup vem do Debian 12, o S15Pup
+do Slackware 15.0 e o JammyPup do Ubuntu 22.04. O `pet.specs` diz qual é a distribuição, e o
+MultiPak instala o PET num ambiente dela. O PET vira um pacote dessa distribuição (`.txz` ou
+`.deb`), que o gerenciador de pacotes dela registra e remove. A leitura nunca extrai arquivos nem
+executa scripts do pacote.

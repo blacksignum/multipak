@@ -1,3 +1,6 @@
+// Copyright © 2026 Goulielmos (for the MultiPak Project)
+// SPDX-License-Identifier: GPL-3.0-only
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as Controls
@@ -50,14 +53,6 @@ Controls.ApplicationWindow {
                 checked: androidSettings.arrows
                 enabled: androidSettings.ready && !androidSettings.busy
             }
-            Controls.CheckBox {
-                id: linksAndroid
-                objectName: "androidLinksInAndroid"
-                text: qsTr("Open this application's links in Android")
-                checked: androidSettings.linksAndroid
-                enabled: androidSettings.ready && !androidSettings.busy
-                Layout.fillWidth: true
-            }
             Controls.BusyIndicator {
                 visible: androidSettings.busy
                 running: visible
@@ -81,7 +76,7 @@ Controls.ApplicationWindow {
             Rectangle { width: parent.width; height: 1; color: Kirigami.Theme.disabledTextColor }
         }
         Controls.Button {
-            text: qsTr("Reopen application…")
+            text: qsTr("Restart application…")
             enabled: androidSettings.ready && !androidSettings.busy
             onClicked: reopenDialog.open()
             Controls.DialogButtonBox.buttonRole: Controls.DialogButtonBox.ActionRole
@@ -91,7 +86,7 @@ Controls.ApplicationWindow {
             enabled: !androidSettings.busy
             highlighted: true
             onClicked: androidSettings.ready
-                ? androidSettings.save(touch.checked, arrows.checked, linksAndroid.checked) : androidSettings.refresh()
+                ? androidSettings.save(touch.checked, arrows.checked) : androidSettings.refresh()
             Controls.DialogButtonBox.buttonRole: Controls.DialogButtonBox.ApplyRole
         }
         Controls.Button {
@@ -103,11 +98,21 @@ Controls.ApplicationWindow {
     }
     Controls.Dialog {
         id: reopenDialog
-        title: qsTr("Reopen this application?")
+        title: qsTr("Restart this application?")
         anchors.centerIn: parent
         width: root.width - Kirigami.Units.largeSpacing * 4
         modal: true
-        standardButtons: Controls.Dialog.Ok | Controls.Dialog.Cancel
+        // Own buttons: the platform theme's standard texts are not translated.
+        footer: Controls.DialogButtonBox {
+            Controls.Button {
+                text: qsTr("Cancel")
+                Controls.DialogButtonBox.buttonRole: Controls.DialogButtonBox.RejectRole
+            }
+            Controls.Button {
+                text: qsTr("OK")
+                Controls.DialogButtonBox.buttonRole: Controls.DialogButtonBox.AcceptRole
+            }
+        }
         contentItem: Controls.Label {
             text: qsTr("Only this application will close and open again. Unsaved progress may be lost. Apply any pending changes first. The system may ask for authorization.")
             wrapMode: Text.Wrap

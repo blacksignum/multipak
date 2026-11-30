@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Run package operations for the MultiPak installation assistant."""
 
 import dataclasses
@@ -7,9 +10,9 @@ from threading import Lock
 from PySide6.QtCore import Property, QProcess, Qt, QTimer, Signal, Slot
 from PySide6.QtWidgets import QApplication
 
-from multipak.android_translation import preview_plan
-from multipak.catalog import load_catalog, package_environment
-from multipak.distrobox_setup import (
+from multipak.android.translation import preview_plan
+from multipak.containers.catalog import load_catalog, package_environment
+from multipak.containers.distrobox_setup import (
     LABELS,
     DistroboxMissing,
     DistroboxRequirement,
@@ -19,8 +22,10 @@ from multipak.distrobox_setup import (
     install_host_package,
     reboot_after_host_package,
 )
-from multipak.environments import container_names, discover
-from multipak.file_associations import FileAssociations
+from multipak.containers.environments import container_names, discover
+from multipak.integration.file_associations import FileAssociations
+from multipak.integration.software_store import search_command
+from multipak.integration.suggestions import suggestion_details
 from multipak.localization import tr
 from multipak.metadata import inspect_package
 from multipak.models import (
@@ -32,10 +37,8 @@ from multipak.models import (
     void_environment,
 )
 from multipak.process import Cancelled
-from multipak.software_store import search_command
 from multipak.store import Store
-from multipak.suggestions import suggestion_details
-from multipak.system import install_system, system_install_available
+from multipak.system.installer import install_system, system_install_available
 from multipak.worker import Worker
 
 from .main import Welcome
@@ -62,7 +65,7 @@ def installer_target(argument):
     """
     from urllib.parse import unquote, urlsplit
 
-    from multipak.snap_store import store_channel, store_name
+    from multipak.snap.store import store_channel, store_name
 
     if not isinstance(argument, str):
         return Path(argument)
@@ -79,8 +82,8 @@ def download_snap(engine, name, channel=""):
     track/risk, or empty for the latest stable."""
     import time
 
-    from multipak import snap_store
-    from multipak.snap import inspect_snap
+    from multipak.snap import store as snap_store
+    from multipak.snap.backend import inspect_snap
 
     directory = engine.store.snap_download_directory()
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -91,7 +94,7 @@ def download_snap(engine, name, channel=""):
                 old.unlink()
         except OSError:
             pass
-    from multipak.snap import already_installed, installed_snap
+    from multipak.snap.backend import already_installed, installed_snap
 
     if installed_snap(engine.store, name) is not None:
         raise ValueError(already_installed())  # Before downloading it again.
@@ -124,7 +127,7 @@ def download_snap(engine, name, channel=""):
 
 def missing_services(engine, info):
     """Features the snap may lose here; a failed check never blocks installation."""
-    from multipak.snap import missing_service_features
+    from multipak.snap.backend import missing_service_features
 
     try:
         return missing_service_features(info)
@@ -145,9 +148,13 @@ def inspect_installation(engine, path):
     else:
         package = inspect_package(path, engine.runner)
     if package.kind == "android":
-        from multipak.android_instances import discover as discover_android
-        from multipak.android_instances import discover_system
+        from multipak.android.instances import PROFILES, discover_system
+        from multipak.android.instances import discover as discover_android
+        from multipak.integration.suggestions import android_too_new
 
+        # No Waydroid image runs a newer Android than the newest profile.
+        if reason := android_too_new(package, max(profile[3] for profile in PROFILES)):
+            raise ValueError(reason)
         environments = list(discover_android(engine.runner))
         personal = discover_system(engine.runner)
         if personal:
@@ -160,8 +167,8 @@ def inspect_installation(engine, path):
     if package.kind == "snap":
         import platform
 
-        from multipak.snap import already_installed, installed_snap, missing_runtime
-        from multipak.snap_meta import refusal
+        from multipak.snap.backend import already_installed, installed_snap, missing_runtime
+        from multipak.snap.meta import refusal
 
         reason = refusal(package.snap, platform.machine())
         if not reason and installed_snap(engine.store, package.snap.name) is not None:
@@ -179,7 +186,7 @@ def inspect_installation(engine, path):
         return PackageInspection(
             package, existing, profiles, dependencies=report, container_names=(name,)
         )
-    from multipak.package_icons import read_package_icon
+    from multipak.integration.package_icons import read_package_icon
 
     icon, suffix = read_package_icon(package, getattr(engine, "cancelled", None))
     if icon:
@@ -199,8 +206,8 @@ def inspect_installation(engine, path):
 
 def appimage_dependencies(engine, package):
     """Reads the AppImage without running it. A failed check never blocks installation."""
-    from multipak.appimage import Archive
-    from multipak.appimage_dependencies import analyze
+    from multipak.appimage.dependencies import analyze
+    from multipak.appimage.installer import Archive
 
     try:
         return analyze(
@@ -218,8 +225,8 @@ def appimage_environment(engine):
 
     Both only describe the installation on screen; failures are logged, never raised.
     """
-    from multipak.appimage_container import CONTAINER_NAME, update_entry
-    from multipak.environment_choices import free_container_name
+    from multipak.appimage.container import CONTAINER_NAME, update_entry
+    from multipak.containers.environment_choices import free_container_name
 
     profiles = ()
     try:
@@ -408,7 +415,7 @@ class LiveInstaller(Welcome):
             self._set_state("ready")
             return
         if self.isAppImage:
-            from multipak.appimage_container import CONTAINER_NAME
+            from multipak.appimage.container import CONTAINER_NAME
 
             planned = (inspection.container_names or (CONTAINER_NAME,))[0]
             self.method, self.mode = "appimage", "standard"
@@ -488,7 +495,7 @@ class LiveInstaller(Welcome):
             return
         package, selection = self.package, self._selection
         if self.isAndroid:
-            from multipak.android_instances import identifier
+            from multipak.android.instances import identifier
 
             personal = self.androidUsesPersonalEnvironment
             if personal and self.mode != "advanced":
@@ -504,7 +511,7 @@ class LiveInstaller(Welcome):
         def install(engine):
             if package.kind == "android":
                 if personal:
-                    from multipak.android import CONFIG, ROOTFS
+                    from multipak.android.backend import CONFIG, ROOTFS
 
                     engine.runner.run(["test", "-s", CONFIG])
                     engine.runner.run(["test", "-d", ROOTFS])

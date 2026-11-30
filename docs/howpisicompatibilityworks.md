@@ -74,13 +74,13 @@ Code paths are relative to `src/multipak`.
 
 | Module | Role |
 | --- | --- |
-| `pisi.py` | `metadata.xml` reader (Pisi Linux and Solus; refuses DOCTYPE, delta and format ≠ 1.2) |
+| `packages/pisi.py` | `metadata.xml` reader (Pisi Linux and Solus; refuses DOCTYPE, delta and format ≠ 1.2) |
 | `metadata.py` | ZIP (`PK\x03\x04`) → `pisi.read_info` → `pisi` kind |
 | `models.py` (`PISI_ENVIRONMENT`, `ROLLING_FAMILIES`) | `pisilinux-rolling`, `MultiPak-Pisi-Linux` |
 | `engine.py` (`pisi_setup_hook`, `PISI_INSTALL`, `_install_pisi`) | hook and installation |
 | `assets/pisi-setup.sh` | pre-init hook and `--upgrade` |
-| `guest.py` (`pisi_entry`, `pisi_files`, `pisi_dependents`, `pisi_bus`) | state, files, D-Bus, removal |
-| `container_progress.py` | "Downloading/Installing N / M" lines → percentage |
+| `integration/guest.py` (`pisi_entry`, `pisi_files`, `pisi_dependents`, `pisi_bus`) | state, files, D-Bus, removal |
+| `containers/progress.py` | "Downloading/Installing N / M" lines → percentage |
 | `updates.py` (`SCRIPTS["pisilinux"]`) | updating |
 | `assets/multipak-pisi.xml` | MIME `application/x-pisi-package` (`*.pisi`) |
 
@@ -118,7 +118,7 @@ Runs before Distrobox's package manager check (which would exit with 127):
 3. `pisi install --no-color --yes-all --ignore-safety <file>` (`PISI_INSTALL`). pisi
    accepts the renamed file.
 
-### 2.5 Inside the container (`guest.py`)
+### 2.5 Inside the container (`integration/guest.py`)
 
 Database `/var/lib/pisi/package/<name>-<version>/` (`metadata.xml`, `files.xml`).
 `pisi_dependents` reads the `RuntimeDependencies` of installed packages; with

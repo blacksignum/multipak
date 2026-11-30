@@ -52,7 +52,7 @@ stable release.
 
 Before every RPM installation, on all four distributions, MultiPak adds an icon theme,
 the SVG loader and the Breeze themes for GTK 2 and 3, and follows the computer's light
-or dark theme, GTK 2 programs included. Without this, openSUSE showed broken toolbar
+or dark theme, GTK 2 programs included. Without this, openSUSE would show broken toolbar
 icons.
 
 ### 1.5 Signatures
@@ -100,12 +100,12 @@ Code paths are relative to `src/multipak`.
 | --- | --- |
 | `metadata.py` (`inspect_package`, `rpm_release_hints`, `rpm_metadata_hint`) | header reading and origin hint |
 | `models.py` (`rpm_environment`, `RPM_FAMILY_ENVIRONMENTS`, `container_title`) | environments and names |
-| `catalog.py` (`REPOSITORIES`, `registry_tags`, `rpm_family_profiles`, `rpm_package_environment`) | releases of the day and choice |
-| `environments.py` (`release_identity`) | `opensuse-leap`/`-tumbleweed` → `opensuse`; `altlinux` → `alt` + branch |
+| `containers/catalog.py` (`REPOSITORIES`, `registry_tags`, `rpm_family_profiles`, `rpm_package_environment`) | releases of the day and choice |
+| `containers/environments.py` (`release_identity`) | `opensuse-leap`/`-tumbleweed` → `opensuse`; `altlinux` → `alt` + branch |
 | `engine.py` (`_install_rpm`, `_install_dnf`, `_install_zypper`, `_install_apt_rpm`, `MAGEIA_SETUP_HOOK`) | installation |
 | `assets/rpm-setup.sh` | `--prepare`: icons, Breeze GTK, light/dark theme |
-| `suggestions.py` (`rpm_family_details`) | confidence and the text naming the package manager |
-| `system.py` | direct installation through rpm-ostree |
+| `integration/suggestions.py` (`rpm_family_details`) | confidence and the text naming the package manager |
+| `system/installer.py` | direct installation through rpm-ostree |
 
 ### 2.2 Reading
 
@@ -162,7 +162,7 @@ is missing, runs `dnf reinstall glibc`.
      --auto-agree-with-licenses`.
    - **ALT**: `apt-get update` and `apt-get -y install <file>`.
 
-### 2.7 Inside the container (`guest.py`)
+### 2.7 Inside the container (`integration/guest.py`)
 
 State with `rpm -q`, files with `rpm -ql`, removal with `rpm -e` (with rpm's dependency
 checks; dependencies are not removed along with it).

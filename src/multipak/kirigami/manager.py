@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Native application manager; journals and container operations stay in the core."""
 
 import argparse
@@ -12,6 +15,8 @@ from threading import Event, Lock
 
 from PySide6.QtCore import (
     Property,
+    QCollator,
+    QLocale,
     QObject,
     Qt,
     QTimer,
@@ -23,20 +28,25 @@ from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickWindow
 from PySide6.QtWidgets import QApplication, QStyleFactory
 
-from multipak import DISPLAY_VERSION, host, package_updates, snap_updates
-from multipak.android_containers import ManagedAndroidContainer
-from multipak.android_containers import remove_container as remove_android_container
-from multipak.android_containers import uninstall_application as uninstall_android_application
-from multipak.containers import ManagedContainer, remove_container, uninstall_application
-from multipak.environments import discover
-from multipak.file_associations import FORMATS, FileAssociations
-from multipak.localization import tr
+from multipak import (
+    DISPLAY_VERSION,
+    host,
+    package_updates,
+)
+from multipak.android.containers import ManagedAndroidContainer
+from multipak.android.containers import remove_container as remove_android_container
+from multipak.android.containers import uninstall_application as uninstall_android_application
+from multipak.containers.environments import discover
+from multipak.containers.manager import ManagedContainer, remove_container, uninstall_application
+from multipak.integration.file_associations import FORMATS, FileAssociations
+from multipak.localization import current_language, tr
 from multipak.models import ExistingEnvironment, Transaction
 from multipak.package_updates import check_container
 from multipak.process import CommandError
-from multipak.snap import LOCAL_REVISION
+from multipak.snap import updates as snap_updates
+from multipak.snap.backend import LOCAL_REVISION
 from multipak.store import Store
-from multipak.system import (
+from multipak.system.installer import (
     SYSTEM_REMOVABLE_STATUSES,
     system_removal_states,
     uninstall_system,
@@ -46,6 +56,7 @@ from multipak.worker import Worker
 
 from .about import bind_about, license_text
 from .android_environments import AndroidEnvironments
+from .distrobox_containers import DistroboxContainers
 from .identity import configure_application
 from .languages import bind_languages
 from .legacy_migration import bind_legacy_migration
@@ -90,6 +101,7 @@ class Manager(QObject):
     associationsSaved = Signal()
     languageSettingsRequested = Signal()
     androidEnvironmentsRequested = Signal()
+    containerRowsChanged = Signal()
     companionWarning = Signal(str)
     repairConfirmationRequested = Signal()
     deleteConfirmationRequested = Signal()
@@ -118,7 +130,7 @@ class Manager(QObject):
         super().__init__(parent)
         self.store = store
         if container_lister is None:
-            from multipak.containers import present_containers as container_lister
+            from multipak.containers.manager import present_containers as container_lister
         self.container_lister = container_lister
         self.worker_factory = worker_factory
         self.discoverer = discoverer
@@ -132,7 +144,12 @@ class Manager(QObject):
         self._android = AndroidEnvironments(
             store, self, worker_factory=worker_factory, preview=preview
         )
-        self._android.changed.connect(self.changed)
+        self._container_rows = []
+        self._android.changed.connect(self._containers_changed)
+        self._distrobox = DistroboxContainers(
+            store, self, worker_factory=worker_factory, preview=preview
+        )
+        self._distrobox.changed.connect(self._containers_changed)
         self._items = []
         self._mode = "home"
         self._selected = -1
@@ -186,6 +203,30 @@ class Manager(QObject):
     def android(self):
         return self._android
 
+    @Property(QObject, constant=True)
+    def distrobox(self):
+        return self._distrobox
+
+    @Property("QVariantList", notify=containerRowsChanged)
+    def containerRows(self):
+        return self._container_rows
+
+    @Slot()
+    def _containers_changed(self):
+        collator = QCollator(QLocale(current_language()))
+        collator.setCaseSensitivity(Qt.CaseInsensitive)
+        rows = [
+            {"kind": kind, "index": index, "row": dict(row)}
+            for kind, controller in (("android", self._android), ("distrobox", self._distrobox))
+            for index, row in enumerate(controller.rows)
+        ]
+        rows.sort(key=lambda item: collator.sortKey(item["row"]["label"]))
+        # Progress and status updates must not recreate cards or close their menus.
+        if rows != self._container_rows:
+            self._container_rows = rows
+            self.containerRowsChanged.emit()
+        self.changed.emit()
+
     @Slot()
     def openInstall(self):
         if self.busy or not installation_allowed(self):
@@ -231,17 +272,18 @@ class Manager(QObject):
         if not self.busy:
             self.androidEnvironmentsRequested.emit()
             self._android.refresh()
+            self._distrobox.refresh()
 
     @Slot(str, result=bool)
     def validSnapName(self, text):
-        from multipak.snap_store import store_name
+        from multipak.snap.store import store_name
 
         return bool(store_name(text))
 
     @Slot(str)
     def installSnap(self, text):
         """Open the installer for a snap from the Snap Store, by name or link."""
-        from multipak.snap_store import store_name
+        from multipak.snap.store import store_name
 
         name = store_name(text)
         if self.busy or not name or not installation_allowed(self):
@@ -258,7 +300,7 @@ class Manager(QObject):
 
     @Property(bool, notify=changed)
     def busy(self):
-        return self.worker is not None or self._android.busy
+        return self.worker is not None or self._android.busy or self._distrobox.busy
 
     @Property(bool, notify=changed)
     def working(self):
@@ -494,7 +536,7 @@ class Manager(QObject):
         store = self.store
 
         def work():
-            from multipak.appimage_container import needing_repair
+            from multipak.appimage.container import needing_repair
             from multipak.engine import Engine
 
             try:
@@ -562,7 +604,7 @@ class Manager(QObject):
             self._status = tr("This is a preview. No application was repaired.")
             self.changed.emit()
             return
-        from multipak.appimage_container import repair_plan
+        from multipak.appimage.container import repair_plan
 
         self._repair_target = identifier
         self._status, self._logs, self._error = tr("Checking the container…"), "", False
@@ -586,7 +628,7 @@ class Manager(QObject):
     def confirmRepair(self):
         if self.busy or self._repair_plan is None:
             return
-        from multipak.appimage_container import repair
+        from multipak.appimage.container import repair
 
         plan, self._repair_plan = self._repair_plan, None
         identifier, on_system = plan["id"], plan["kind"] == "system"
@@ -720,7 +762,7 @@ class Manager(QObject):
             return [self._command_row(item) for item in self._items]
         if self._mode != "update":
             return []
-        from multipak.appimage_container import update_entry
+        from multipak.appimage.container import update_entry
 
         appimages = None if self.preview else update_entry(self.store)
         transactions = self.store.transactions()
@@ -755,8 +797,8 @@ class Manager(QObject):
 
     def _load_services(self, engine):
         """Every service of the installed snaps, with its state."""
-        from multipak.snap import _context
-        from multipak.snap_daemons import Services
+        from multipak.snap.backend import _context
+        from multipak.snap.daemons import Services
 
         items = []
         snaps = [
@@ -844,7 +886,7 @@ class Manager(QObject):
             self._status = tr("This is a preview. No service was changed.")
             self.changed.emit()
             return
-        from multipak.snap_daemons import Services
+        from multipak.snap.daemons import Services
 
         tx, info, name = item["tx"], item["info"], item["name"]
         label = f"{info.name}.{name}"
@@ -871,7 +913,7 @@ class Manager(QObject):
         item = self._selected_service()
         if item is None or self.preview:
             return
-        from multipak.snap_daemons import host_call, unit
+        from multipak.snap.daemons import host_call, unit
 
         name = unit(item["tx"], item["name"])
         units = [name, name.removesuffix(".service") + ".timer"]
@@ -894,7 +936,7 @@ class Manager(QObject):
     # runs it with snapd (Nextcloud's occ, for example). Never root on the computer.
 
     def _load_commands(self, engine):
-        from multipak.snap import _context, admin_apps, graphical_apps
+        from multipak.snap.backend import _context, admin_apps, graphical_apps
 
         items = []
         snaps = [
@@ -921,7 +963,7 @@ class Manager(QObject):
         )
 
     def _command_row(self, item):
-        from multipak.snap import admin_label
+        from multipak.snap.backend import admin_label
 
         return {
             "title": admin_label(item["info"], item["name"]),
@@ -940,7 +982,7 @@ class Manager(QObject):
 
     @Property(str, notify=changed)
     def adminCommandName(self):
-        from multipak.snap import admin_label
+        from multipak.snap.backend import admin_label
 
         item = self._selected_command()
         return admin_label(item["info"], item["name"]) if item else ""
@@ -964,7 +1006,7 @@ class Manager(QObject):
         return [
             sys.executable,
             "-m",
-            "multipak.snap_launcher",
+            "multipak.snap.launcher",
             "--admin",
             tx.id,
             name,
@@ -979,7 +1021,7 @@ class Manager(QObject):
         arguments = self._admin_arguments(text)
         if item is None or arguments is None:
             return
-        from multipak.snap import admin_label
+        from multipak.snap.backend import admin_label
 
         label = admin_label(item["info"], item["name"])
         if self.preview:
@@ -1197,7 +1239,7 @@ class Manager(QObject):
         store = self.store
 
         def work():
-            from multipak.appimage_updates import cached as appimage_cached
+            from multipak.appimage.updates import cached as appimage_cached
             from multipak.engine import Engine
 
             try:
@@ -1514,7 +1556,7 @@ class Manager(QObject):
         )
 
     def _load_removals(self, engine):
-        from multipak.containers import abandoned
+        from multipak.containers.manager import abandoned
 
         # Applications of a renamed or deleted container stay listed, marked, until the
         # user removes them: Podman can answer wrongly for a moment.
@@ -1637,8 +1679,8 @@ class Manager(QObject):
             self._appimage_update = None
 
             def operation(engine):
-                from multipak.appimage_container import update_entry
-                from multipak.containers import read_record
+                from multipak.appimage.container import update_entry
+                from multipak.containers.manager import read_record
 
                 def answers_to_its_name(runner, env):
                     try:
@@ -1709,7 +1751,7 @@ class Manager(QObject):
 
     def _load_appimages(self, engine, force):
         """The managed AppImages and their checks; the servers only when asked."""
-        from multipak.appimage_updates import cached, check, managed
+        from multipak.appimage.updates import cached, check, managed
 
         if self.preview:
             return [], {}
@@ -1789,7 +1831,7 @@ class Manager(QObject):
     def submitUpdateLink(self, text):
         if self.busy or self._appimage_update is None:
             return
-        from multipak.appimage_updates import check_link
+        from multipak.appimage.updates import check_link
 
         identifier = self._appimage_update["id"]
         self._status, self._logs, self._error = tr("Loading…"), "", False
@@ -1818,7 +1860,7 @@ class Manager(QObject):
     def cancelAppImageUpdate(self):
         update, self._appimage_update = self._appimage_update, None
         if update and update.get("prepared") is not None:
-            from multipak.appimage_updates import discard
+            from multipak.appimage.updates import discard
 
             discard(self.store, update["id"])
         self._status = ""
@@ -1829,7 +1871,7 @@ class Manager(QObject):
     def _download_update(self):
         if self.busy or self._appimage_update is None:
             return
-        from multipak.appimage_updates import download, running
+        from multipak.appimage.updates import download, running
 
         update = self._appimage_update
         identifier, release, link = update["id"], update["release"], update["link"]
@@ -1857,7 +1899,7 @@ class Manager(QObject):
             QTimer.singleShot(0, self.confirmAppImageUpdate)
 
     def _download_failed(self, message):
-        from multipak.appimage_updates import LinkMismatch
+        from multipak.appimage.updates import LinkMismatch
 
         update = self._appimage_update
         if update and update["link"] and message == str(LinkMismatch()):
@@ -1881,7 +1923,7 @@ class Manager(QObject):
         self.changed.emit()
 
     def _close_snap_for_update(self):
-        from multipak.snap_application import close
+        from multipak.snap.application import close
 
         item, blocking, retry = self._pending_snap_close
         self._status = tr("Closing {0}…").format(blocking.package_name)
@@ -1913,7 +1955,7 @@ class Manager(QObject):
             return
         if self._appimage_update is None:
             return
-        from multipak.appimage_updates import close
+        from multipak.appimage.updates import close
 
         identifier, name = self._appimage_update["id"], self._appimage_update["name"]
 
@@ -1943,7 +1985,7 @@ class Manager(QObject):
         update = self._appimage_update
         if self.busy or update is None or update["prepared"] is None:
             return
-        from multipak.appimage_updates import install, running
+        from multipak.appimage.updates import install, running
 
         prepared = update["prepared"]
 
@@ -1966,7 +2008,7 @@ class Manager(QObject):
             self._status = ""
             self.updateClosingRequested.emit()
             return
-        from multipak.appimage_updates import Check
+        from multipak.appimage.updates import Check
 
         name = self._update_name()
         self._appimage_update = None
@@ -1984,7 +2026,7 @@ class Manager(QObject):
     def _appimage_update_failed(self, message):
         update, self._appimage_update = self._appimage_update, None
         if update is not None:
-            from multipak.appimage_updates import discard
+            from multipak.appimage.updates import discard
 
             discard(self.store, update["id"])
         if not self._queue_step("failed", update["name"] if update else "", message):
@@ -2035,7 +2077,7 @@ class Manager(QObject):
         elif transaction.method == "waydroid":
             operation = lambda engine: uninstall_android_application(engine, transaction)  # noqa: E731
         elif self._system_states.get(transaction.id) == "missing":
-            from multipak.containers import forget
+            from multipak.containers.manager import forget
 
             self._removal_method = "forget"
             operation = lambda engine: forget(engine, transaction)  # noqa: E731
@@ -2094,7 +2136,7 @@ class Manager(QObject):
         return item.name if isinstance(item, snap_updates.Runtime) else item.package_name
 
     def _run_snap_update(self, item, operation, completed, retry):
-        from multipak.snap import ApplicationRunning
+        from multipak.snap.backend import ApplicationRunning
 
         def run(engine):
             try:
@@ -2117,7 +2159,7 @@ class Manager(QObject):
         self._run(run, finished, lambda error: self._snap_update_failed(item, error))
 
     def _start_snap_refresh(self, tx):
-        from multipak.snap_refresh import permissions_title, refresh
+        from multipak.snap.refresh import permissions_title, refresh
 
         revision = self._snap_checks[tx.id].revision
         reply = self._snap_permission_reply = Event()
@@ -2175,7 +2217,7 @@ class Manager(QObject):
     def revertSelectedSnap(self):
         if self.working or self.preview or not self.hasPreviousSnap:
             return
-        from multipak.snap_refresh import revert
+        from multipak.snap.refresh import revert
 
         item = self._items[self._selected]
         self._logs, self._error = "", False
@@ -2189,7 +2231,7 @@ class Manager(QObject):
         )
 
     def _start_runtime_update(self, item):
-        from multipak.snap_runtime_updates import update
+        from multipak.snap.runtime_updates import update
 
         revision = self._snap_checks[item.id].revision
 
@@ -2308,7 +2350,7 @@ class Manager(QObject):
         )
 
         def operation(engine):
-            from multipak.appimage_updates import check
+            from multipak.appimage.updates import check
 
             # Recent results are reused; the others are checked now.
             return check(engine) if applications else {}
@@ -2527,6 +2569,7 @@ class Manager(QObject):
 def create_manager(app, controller):
     configure_application(app, manager=True)
     app.aboutToQuit.connect(controller.android.stopStats)
+    app.aboutToQuit.connect(controller.distrobox.stopStats)
     engine = QQmlApplicationEngine(app)
     languages = bind_languages(app, engine, controller, manager=True)
     bind_about(engine, languages)

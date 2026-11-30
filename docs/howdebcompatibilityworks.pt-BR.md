@@ -22,7 +22,7 @@ Debian 12, e vice-versa.
 1. **Lê sem executar:** abre o `.deb` por fora e lê só o arquivo `control`. Nada é
    extraído e nenhum script roda.
 2. **Sugere o ambiente:** o pacote não diz para qual distribuição foi feito, então o
-   MultiPak sugere o Ubuntu LTS mais novo, com confiança **Baixa** e uma explicação.
+   MultiPak sugere o Ubuntu LTS mais novo, com confiança **Fraca** e uma explicação.
    Você pode escolher outro ambiente nas opções avançadas.
 3. **Cria (ou reaproveita) o contêiner** da distribuição escolhida, feito da imagem
    oficial (`docker.io/library/ubuntu` ou `docker.io/library/debian`).
@@ -73,12 +73,12 @@ Caminhos de código são relativos a `src/multipak`.
 | --- | --- |
 | `metadata.py` (`_deb_members`, `_deb_fields`, `parse_control`) | leitura do `ar` e do `control` |
 | `models.py` (ambientes `ubuntu-*` e `debian-*`) | ambientes de reserva |
-| `catalog.py` (`parse_catalog`, `debian_stable_version`) | versões do dia |
-| `suggestions.py` | confiança Baixa e texto da sugestão |
+| `containers/catalog.py` (`parse_catalog`, `debian_stable_version`) | versões do dia |
+| `integration/suggestions.py` | confiança Fraca e texto da sugestão |
 | `engine.py` (`_install_deb`) | instalação com o apt |
 | `package_check.py` (`check_apt`, `parse_apt_policy`) | versões novas |
-| `guest.py` | estado (`dpkg-query`), arquivos e remoção |
-| `file_associations.py` | tipos MIME do sistema para `.deb` |
+| `integration/guest.py` | estado (`dpkg-query`), arquivos e remoção |
+| `integration/file_associations.py` | tipos MIME do sistema para `.deb` |
 
 ### 2.2 Leitura, sem executar
 
@@ -91,7 +91,7 @@ Arquiteturas aceitas: a da máquina (`amd64`/`x86_64`), `all` e `noarch`.
 ### 2.3 Escolha do ambiente
 
 O `.deb` não traz pista de origem, então não há dica: a sugestão é o ambiente padrão do
-Ubuntu, com confiança **Baixa** e um texto que explica a escolha. O catálogo lê as
+Ubuntu, com confiança **Fraca** e um texto que explica a escolha. O catálogo lê as
 versões da lista de imagens do Distrobox (Ubuntu `NN.NN`, Debian por número) e resolve
 `debian-stable` lendo `https://deb.debian.org/debian/dists/stable/Release`. As versões
 flutuantes (`latest`, `stable`) são resolvidas para o número real antes de nomear o
@@ -108,7 +108,7 @@ contêiner.
    `apt-get update` e tenta de novo uma vez. Uma falha do dpkg ou de um script do pacote
    **nunca** é repetida automaticamente.
 
-### 2.5 No contêiner (`guest.py`)
+### 2.5 No contêiner (`integration/guest.py`)
 
 Estado: `dpkg-query -W -f=${Status}` (precisa ser `install ok installed`). Arquivos:
 `dpkg-query -L`; os `.desktop` encontrados viram atalhos. Remoção: `dpkg --purge nome`,

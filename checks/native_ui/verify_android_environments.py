@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Exercise named Android selection and manager actions without privileged operations."""
 
 import os
@@ -7,18 +10,20 @@ from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
+from arguments import arguments
+
 PROJECT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT / "src"))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-os.environ.setdefault("MULTIPAK_LANGUAGE", "pt_BR")
+os.environ["MULTIPAK_LANGUAGE"] = "en"
 os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
 from PySide6.QtCore import QEvent, QObject, QPointF, Qt  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from multipak import android_instances as environments  # noqa: E402
 from multipak import host  # noqa: E402
-from multipak.android_bundle import inspect_android  # noqa: E402
+from multipak.android import instances as environments  # noqa: E402
+from multipak.android.bundle import inspect_android  # noqa: E402
 from multipak.kirigami.live import LiveInstaller  # noqa: E402
 from multipak.kirigami.main import create_window  # noqa: E402
 from multipak.kirigami.manager import Manager, create_manager  # noqa: E402
@@ -50,7 +55,8 @@ def close(app, engine, window):
 
 
 def main():
-    apk, output = map(Path, sys.argv[1:])
+    args = arguments(apk=True)
+    apk, output = args.apk, args.output
     output.mkdir(parents=True, exist_ok=True)
     app = QApplication([])
     app.setQuitOnLastWindowClosed(False)
@@ -141,7 +147,7 @@ def main():
         bridge.package = replace(package, architecture="any")
         bridge.chooseAndroidProfile("android-13")
         bridge.chooseAndroidContainerMode("custom")
-        bridge.setAndroidEnvironmentName("Android de testes")
+        bridge.setAndroidEnvironmentName("Test Android")
         assert bridge.androidEnvironment == "" and bridge.androidSelectionValid
         bridge.setAndroidEnvironmentName("")
         assert not bridge.androidSelectionValid
@@ -179,18 +185,17 @@ def main():
             controller = Manager(store)
             engine, controller, window = create_manager(app, controller)
             QTest.qWait(300)
-            home_page = window.property("currentPage")
-            # The Android containers card is on the manager's home page.
-            click(window, home_page.findChild(QObject, "managerAndroidEnvironmentsButton"))
+            # The Waydroid section is now in the manager side bar.
+            click(window, window.findChild(QObject, "managerNav_waydroid"))
             wait(lambda: not controller.busy)
             QTest.qWait(300)
-            page = window.property("currentPage")
-            assert page.objectName() == "androidEnvironmentsPage"
+            page = window.findChild(QObject, "androidEnvironmentsPage")
+            assert page is not None and page.property("visible")
             assert len(controller.android.rows) == 3
             assert window.grabWindow().save(str(output / "manager-android-environments.png"))
-            controller.android.create("android-11", "Compatibilidade")
+            controller.android.create("android-11", "Compatibility")
             wait(lambda: not controller.busy)
-            assert calls[-1] == ("create", "android-11", "Compatibilidade")
+            assert calls[-1] == ("create", "android-11", "Compatibility")
             assert len(controller.android.rows) == 4
             controller.android.select(3)
             controller.android.remove(False)

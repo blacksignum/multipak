@@ -79,12 +79,12 @@ Code paths are relative to `src/multipak`.
 
 | Module | Role |
 | --- | --- |
-| `slitaz.py` | newc CPIO reader, receipt parsed without running it, architecture from the ELF |
-| `slitaz_image.py` | ISO9660 → `rootfs.gz` → CPIO → TAR → `podman import` |
+| `packages/slitaz.py` | newc CPIO reader, receipt parsed without running it, architecture from the ELF |
+| `packages/slitaz_image.py` | ISO9660 → `rootfs.gz` → CPIO → TAR → `podman import` |
 | `models.py` (`SLITAZ_ENVIRONMENTS`, `slitaz_environment`) | two environments, images `localhost/multipak-slitaz:cooking[-i486]` |
 | `engine.py` (`slitaz_setup_hook`, `SLITAZ_SCRIPT`, `_install_slitaz`) | hook and installation |
 | `assets/slitaz-setup.sh` | hook, `--recharge`, `--upgrade` |
-| `guest.py` (`slitaz_entry`, `slitaz_files`, `slitaz_dependents`) | the `/var/lib/tazpkg` database |
+| `integration/guest.py` (`slitaz_entry`, `slitaz_files`, `slitaz_dependents`) | the `/var/lib/tazpkg` database |
 | `kirigami/live.py` | offers only the environment for the package's architecture |
 | `assets/multipak-slitaz.xml` | MIME `application/x-tazpkg` (`*.tazpkg`) |
 
@@ -130,7 +130,7 @@ one, and Distrobox needs it); writes the theme preference; copies itself to
 2. `sudo tazpkg install <file>`.
 3. `sudo tazpkg get-install <name>-lang` (failure ignored if it does not exist).
 
-### 2.6 Inside the container (`guest.py`)
+### 2.6 Inside the container (`integration/guest.py`)
 
 `/var/lib/tazpkg/installed/<name>/` (receipt and `files.list`) for state and files;
 `installed.info` (the eighth field lists dependencies) for `slitaz_dependents`. With no

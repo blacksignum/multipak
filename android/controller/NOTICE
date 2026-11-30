@@ -1,0 +1,7 @@
+MultiPak Android Controller
+Copyright © 2026 Goulielmos (for the MultiPak Project)
+SPDX-License-Identifier: GPL-3.0-only
+
+Written for MultiPak. The Android SDK's android.jar is used only to compile it and is not
+distributed with the app. The license text is in LICENSES/.
+The built app is kept in third_party/waydroid/assets/multipak-controller.apk.

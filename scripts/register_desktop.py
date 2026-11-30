@@ -1,10 +1,16 @@
-"""Called by install_local.py using the newly installed Python environment."""
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
+"""Register the native launchers, icons and MIME definitions.
+
+Run by install_local.py with the newly installed environment's Python."""
 
 import shutil
 import sys
 from pathlib import Path
 
-from multipak.desktop import quote_exec
+from multipak.integration.desktop import quote_exec
+from multipak.integration.native_launchers import migrate_native_launchers
 
 
 def main() -> None:
@@ -33,14 +39,20 @@ def main() -> None:
     # Local launchers use the installed file, independent of the icon theme cache.
     text = text.replace("Icon=io.github.multipak.installer", f"Icon={icons['installer']}")
     desktop.write_text(text)
-    mime = data / "mime/packages/io.github.multipak.packages.xml"
-    mime.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(project / "src/multipak/assets/multipak-packages.xml", mime)
+    mime_dir = data / "mime/packages"
+    mime_dir.mkdir(parents=True, exist_ok=True)
+    for source_name, target_name in (
+        ("multipak-packages.xml", "io.github.multipak.packages.xml"),
+        ("multipak-android.xml", "io.github.multipak.android.xml"),
+        ("multipak-snap.xml", "io.github.multipak.snap.xml"),
+    ):
+        shutil.copyfile(project / "src/multipak/assets" / source_name, mime_dir / target_name)
     manager = (project / "data/io.github.multipak.manager.desktop").read_text()
     manager_command = command.with_name("multipak-manager")
     manager = manager.replace("Exec=multipak-manager", f"Exec={quote_exec(str(manager_command))}")
     manager = manager.replace("Icon=io.github.multipak.manager", f"Icon={icons['manager']}")
     (desktop.parent / "io.github.multipak.manager.desktop").write_text(manager)
+    migrate_native_launchers(data, command.parent)
 
 
 if __name__ == "__main__":

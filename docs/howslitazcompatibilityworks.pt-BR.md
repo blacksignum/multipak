@@ -77,12 +77,12 @@ Caminhos de código são relativos a `src/multipak`.
 
 | Módulo | Papel |
 | --- | --- |
-| `slitaz.py` | leitor do CPIO newc, receipt sem executar, arquitetura pelo ELF |
-| `slitaz_image.py` | ISO9660 → `rootfs.gz` → CPIO → TAR → `podman import` |
+| `packages/slitaz.py` | leitor do CPIO newc, receipt sem executar, arquitetura pelo ELF |
+| `packages/slitaz_image.py` | ISO9660 → `rootfs.gz` → CPIO → TAR → `podman import` |
 | `models.py` (`SLITAZ_ENVIRONMENTS`, `slitaz_environment`) | dois ambientes, imagens `localhost/multipak-slitaz:cooking[-i486]` |
 | `engine.py` (`slitaz_setup_hook`, `SLITAZ_SCRIPT`, `_install_slitaz`) | hook e instalação |
 | `assets/slitaz-setup.sh` | hook, `--recharge`, `--upgrade` |
-| `guest.py` (`slitaz_entry`, `slitaz_files`, `slitaz_dependents`) | banco `/var/lib/tazpkg` |
+| `integration/guest.py` (`slitaz_entry`, `slitaz_files`, `slitaz_dependents`) | banco `/var/lib/tazpkg` |
 | `kirigami/live.py` | só oferece o ambiente da arquitetura do pacote |
 | `assets/multipak-slitaz.xml` | MIME `application/x-tazpkg` (`*.tazpkg`) |
 
@@ -93,7 +93,7 @@ todo arquivo cpio. `slitaz.read_info` percorre o CPIO com limites
 (membros, nome, tamanho do receipt), lê o receipt por expressões regulares (só valores
 literais, sem expansão de shell) e procura o primeiro ELF dentro de `fs.cpio.lzma`/`.gz`
 para a arquitetura (`EM_386` → i486, `EM_X86_64` → x86_64). Num computador x86_64, i486
-e `any` também são aceitos. Dica do ambiente pela arquitetura, confiança **Alta**.
+e `any` também são aceitos. Dica do ambiente pela arquitetura, confiança **Forte**.
 
 ### 2.3 Imagem local (`slitaz_image.ensure_image`)
 
@@ -127,7 +127,7 @@ Distrobox usa); escreve a preferência de tema; copia-se para
 2. `sudo tazpkg install <arquivo>`.
 3. `sudo tazpkg get-install <nome>-lang` (falha ignorada se não existir).
 
-### 2.6 No contêiner (`guest.py`)
+### 2.6 No contêiner (`integration/guest.py`)
 
 `/var/lib/tazpkg/installed/<nome>/` (receipt e `files.list`) para estado e arquivos;
 `installed.info` (oitavo campo = dependências) para `slitaz_dependents`. Sem

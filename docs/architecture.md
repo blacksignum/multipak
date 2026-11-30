@@ -13,11 +13,16 @@ Paths are relative to `src/multipak`.
 
 | Area | Main modules |
 | --- | --- |
-| Interface and preferences | `kirigami/`, `localization.py`, `file_associations.py` |
-| Package inspection and installation | `metadata.py`, `engine.py`, `appimage.py`, `system.py` |
-| Container discovery and management | `catalog.py`, `environments.py`, `containers.py`, `updates.py`, `package_updates.py`, `package_check.py` |
-| Process execution and progress | `worker.py`, `process.py`, `host.py`, `container_progress.py` |
-| Records and desktop integration | `store.py`, `desktop.py`, `guest.py` |
+| Interface and preferences | `kirigami/`, `localization.py`, `integration/file_associations.py` |
+| Linux package inspection and installation | `metadata.py`, `packages/`, `engine.py`, `system/installer.py` |
+| Distrobox container discovery and management | `containers/catalog.py`, `containers/environments.py`, `containers/manager.py`, `containers/dashboard.py` |
+| Linux container and package updates | `updates.py`, `package_updates.py`, `package_check.py` |
+| AppImages | `appimage/installer.py`, `appimage/container.py`, `appimage/updates.py` |
+| Snaps | `snap/backend.py`, `snap/sandbox.py`, `snap/store.py`, `snap/daemons.py` |
+| Android packages and Waydroid instances | `android/bundle.py`, `android/backend.py`, `android/instances.py` |
+| Privileged host operations | `system/privileged.py`, `system/privileged_helper.py` |
+| Process execution and progress | `worker.py`, `process.py`, `host.py`, `containers/progress.py` |
+| Records and desktop integration | `store.py`, `integration/desktop.py`, `integration/guest.py` |
 
 ## Records and recovery
 
@@ -42,6 +47,15 @@ Distrobox installs packages and their dependencies inside the container. Arch
 installations run a full package upgrade first to avoid a partial upgrade.
 MultiPak exports application shortcuts to the desktop. AppImage shortcuts launch
 the extracted entry point.
+
+The Snap backend downloads or reads local snaps and runs applications through
+bubblewrap. Background services use systemd user units.
+
+The Android backend installs apps in managed Android 11 or 13 instances, or in
+an existing system Waydroid environment selected in the wizard. The managed
+instances use MultiPak's bundled Waydroid runtime with the host's Waydroid
+installation and include the MultiPak Android Controller for file sharing and
+keyboard gestures.
 
 Podman and the package manager can report download progress during installation
 and container updates. When no percentage is available, the interface shows

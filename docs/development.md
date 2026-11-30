@@ -28,6 +28,31 @@ QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest
 .venv/bin/python -m build
 ```
 
+Tests are grouped by subject under `tests/`: `snap/`, `android/`, `appimage/`,
+`packages/` (with a folder per Linux package format), `containers/`, `interface/`,
+`installation/`, `updates/`, `security/`, `integration/`, `system/`, `packaging/` and
+`core/`. Shared fixtures remain in `tests/conftest.py`, and reusable builders live
+in `tests/support/`.
+
+Run one group with, for example, `python -m pytest tests/snap`. Add `-rs` to show
+why tests were skipped.
+
+For the required desktop profile, use matching distribution packages rather than
+mixing pip's Qt with system Kirigami. For example, on Fedora:
+
+```bash
+sudo dnf install python3-pytest python3-pyside6 python3-pyyaml kf6-kirigami kf6-kirigami-addons kf6-qqc2-desktop-style squashfs-tools dash bubblewrap gnupg2
+python3 checks/run_tests.py --desktop --strict-skips
+```
+
+The required profile fails on skipped cases. The `desktop` CI job runs it with
+Fedora's matching Qt/KDE packages. The manually dispatched `flatpak-smoke` job
+builds the Git ref selected for the workflow and checks the installed Flatpak in
+a disposable runner.
+See [the test map](../tests/README.md) and
+[the packaged-release checks](../checks/release/README.md) for the boundaries of
+these checks and the desktop scenarios that require a disposable VM.
+
 ## Interface
 
 QML files and Python controllers live in `src/multipak/kirigami/`.
@@ -36,7 +61,7 @@ header and side bar are in `ManagerShell.qml` and whose tools are in `ManagerPag
 `AssociationPage.qml` and `LanguagePage.qml`.
 Both share `AboutWindow.qml`.
 
-`tests/test_interface.py` opens the real windows with sample data and clicks through
+`tests/interface/test_interface.py` opens the real windows with sample data and clicks through
 them, so it runs with the other tests. To look at a screen, open a preview:
 `python3 src/multipak/kirigami/bootstrap.py --manager --preview --page update` (or
 without `--manager` for the wizard); `--screenshot FILE` saves it as an image.
@@ -51,8 +76,8 @@ a PNG copy for launchers and icon caches; when one of these icons changes, edit 
 and export the PNG again.
 
 The launchers in `data` use the IDs `io.github.multipak.installer` and
-`io.github.multipak.manager`. The Flatpak renames them to
-`io.github.goulielmos_linux.multipak.installer` and `io.github.goulielmos_linux.multipak`.
+`io.github.multipak.manager`. The Flatpak exports one desktop entry,
+`io.github.blacksignum.multipak.desktop`, for the manager and file activation.
 
 ## Translations
 
@@ -67,39 +92,73 @@ update the catalogs, then run it again to validate and compile the translations.
 python3 scripts/translations.py --template
 ```
 
+## Build the Android runtime and privileged helpers
+
+If you modify `android/controller/`, `third_party/waydroid/`, or any privileged
+helper in `src/multipak/`, rebuild these artifacts in order:
+
+1. **Android Controller APK** (when `android/controller/` changes):
+   ```bash
+   MULTIPAK_KEYSTORE_PASSWORD=... python3 scripts/build_android_controller.py \
+     --java-home ... --build-tools ... --android-jar ... --keystore ...
+   ```
+   This updates `third_party/waydroid/assets/multipak-controller.apk` (keep the signing
+   keystore outside the repository and reuse the same key for upgrades).
+2. **Waydroid runtime archive** (when `third_party/waydroid/` or the APK changes):
+   ```bash
+   python3 scripts/build_waydroid_runtime.py
+   ```
+   This builds `src/multipak/assets/waydroid-runtime.tar.gz` (each entry must stay
+   within 2 MiB and the compressed archive within 8 MiB) and updates `RUNTIME_SHA256`
+   in `src/multipak/android/instances_helper.py`.
+3. **Privileged helper bundle** (when the runtime or any privileged helper changes):
+   ```bash
+   python3 scripts/build_privileged_helpers.py
+   ```
+   This builds `src/multipak/assets/privileged.tar.gz` and updates
+   `src/multipak/assets/privileged.sha256` and `BUNDLE_SHA256` in
+   `src/multipak/system/bootstrap_helpers.py`.
+
+The Flatpak build packages the Waydroid runtime from `third_party/waydroid/`,
+using the signed `multipak-controller.apk` already in that tree. It then rebuilds
+the privileged helpers and runs `scripts/translations.py --template`.
+
 ## Build the Flatpak
 
 ```bash
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak install --user flathub org.flatpak.Builder org.kde.Sdk//6.11 io.qt.PySide.BaseApp//6.11
-python3 scripts/build_flatpak.py
+python3 scripts/build_flatpak.py --local-source
 ```
 
-The build also creates `multipak-1.1.0-sources.flatpak`: the exact source archives of
-the third-party components bundled in the Flatpak (RPM, Lua, popt, squashfs-tools
-and python-zstandard). RPM and squashfs-tools are GPL, so publish this file next to
-the application bundle whenever you distribute the bundle, together with MultiPak's
-own source for the same version.
+The build also creates `multipak-1.1.0-sources.flatpak` with the MultiPak source used
+for the build, including the modified Waydroid tree, and the source archives of the
+Flatpak dependencies (RPM, Lua, popt, squashfs-tools and python-zstandard).
+Publish the Sources bundle next to the application bundle.
 
 To install and open the test build on x86-64:
 
 ```bash
 flatpak install --user dist/flatpak/multipak-1.1.0-x86_64.flatpak
-flatpak run io.github.goulielmos_linux.multipak
+flatpak run io.github.blacksignum.multipak
 ```
 
-## Remove the direct RPM component
+## Remove the privileged helper bundle
 
-If you used direct RPM installation, uninstalling MultiPak leaves its system
-component in place. To remove it after uninstalling MultiPak, run:
+The privileged helper bundle stays on the host after you uninstall MultiPak.
+Direct RPM installation and MultiPak's Android containers both use it. If you
+plan to remove your Android containers too, remove them from the Application
+Manager before uninstalling MultiPak. After uninstalling, these commands remove
+the shared helper bundle and its authorization policy:
 
 ```bash
 sudo rm -rf -- /usr/local/libexec/multipak-system
 sudo rm -f -- /usr/share/polkit-1/actions/io.github.multipak.system-install.policy
 ```
 
-These commands remove only MultiPak's component and its authorization policy.
-RPMs installed on the system remain installed.
+RPMs installed on the system remain installed. If you kept any Android
+containers, their privileged management operations require the bundle to be
+installed again.
 
 ## Release checks
 
@@ -109,6 +168,9 @@ Run the automated checks and test the built Flatpak on a real desktop:
 - Install and remove each supported package format. Test RPM inspection on a
   host without `rpm`.
 - Check uncached image downloads, container updates, cancellation and cleanup.
+- Test sharing from the Android file manager to Linux on the first session of
+  fresh Android 11 and 13 containers. See the
+  [packaged-release checks](../checks/release/README.md) for the other Android scenarios.
 - In a disposable VM, verify missing Distrobox and direct RPM installation on
   rpm-ostree systems.
-- Verify signed updates and the transition from the previous release.
+- Verify signed updates and the upgrade from MultiPak 1.0.3.

@@ -79,13 +79,13 @@ Caminhos de código são relativos a `src/multipak`.
 
 | Módulo | Papel |
 | --- | --- |
-| `pisi.py` | lê Pisi Linux **e** Solus (`Info.family` = `pisilinux` ou `solus`) |
+| `packages/pisi.py` | lê Pisi Linux **e** Solus (`Info.family` = `pisilinux` ou `solus`) |
 | `metadata.py` | ZIP → `pisi.read_info` → tipo `eopkg` ou `pisi`; Solus só x86_64 |
 | `models.py` (`SOLUS_BASE_IMAGE`, `SOLUS_ENVIRONMENT`) | imagem base e imagem local `localhost/multipak-solus:base` |
-| `solus_image.py` | `podman pull` da base + `podman build` da camada local |
+| `packages/solus_image.py` | `podman pull` da base + `podman build` da camada local |
 | `engine.py` (`solus_setup_hook`, `_install_eopkg`) | pre-init hook e instalação |
 | `assets/solus-setup.sh` | hook, `--prepare` e `--upgrade` |
-| `guest.py` (`EOPKG_DATABASE`, `pisi_dependents`) | estado, arquivos e recusa de remoção |
+| `integration/guest.py` (`EOPKG_DATABASE`, `pisi_dependents`) | estado, arquivos e recusa de remoção |
 | `updates.py` (`SCRIPTS["solus"]`) | atualização pelo script |
 | `assets/multipak-solus.xml` | MIME `application/x-eopkg-package` (`*.eopkg`, subclasse de ZIP) |
 
@@ -100,7 +100,7 @@ com explicação.
 
 O cabeçalho `PK\x03\x04` com sufixo `.apk` é um app de Android e segue para o caminho do
 Android; qualquer outro ZIP vai para `pisi.read_info`. Família `solus` → tipo `eopkg`,
-dica `solus-rolling` com origem `metadata`, confiança **Alta**, texto que avisa da
+dica `solus-rolling` com origem `metadata`, confiança **Forte**, texto que avisa da
 imagem não oficial. A lista de arquiteturas aceitas é só `{x86_64}`.
 
 ### 2.4 Imagem local (`solus_image.ensure_image`)
@@ -133,7 +133,7 @@ do Distrobox; garante `@includedir /etc/sudoers.d` se existir `/etc/sudoers`; cr
 Funciona também em contêineres Solus que o MultiPak não criou (o script é copiado a
 cada instalação).
 
-### 2.7 No contêiner (`guest.py`)
+### 2.7 No contêiner (`integration/guest.py`)
 
 As funções do Pisi Linux com o banco `/var/lib/eopkg/package`: estado e arquivos pelo
 `metadata.xml`/`files.xml` instalados; `pisi_dependents` lê as `RuntimeDependencies`
@@ -161,3 +161,26 @@ Solus não tem `/usr/libexec`; `/usr/lib` aponta para `lib64`) e roda `--upgrade
 - Log do eopkg: `distrobox enter MultiPak-Solus-Linux -- cat /var/log/eopkg.log`.
 - Refazer a imagem local: `podman rmi localhost/multipak-solus:base` (é recriada na
   próxima instalação).
+
+## 3. Notas do código
+
+Detalhes que saíram dos comentários do código, para os cabeçalhos ficarem curtos.
+
+### `src/multipak/assets/solus-setup.sh`
+
+- Sem opção: gancho de pré-inicialização (pre-init hook). O Distrobox não conhece o eopkg, então o
+  script instala o que o Distrobox e o MultiPak precisam e marca a configuração básica como feita.
+- `--prepare`: antes de cada instalação, atualiza as listas de pacotes, acrescenta um tema de
+  ícones, o carregador de SVG e o tema GTK Breeze, e segue a preferência clara ou escura do
+  computador.
+- `--upgrade`: atualiza o ambiente inteiro, o que o `distrobox upgrade` não consegue.
+
+### `src/multipak/models.py`: a imagem do Solus
+
+O Solus não publica imagem de contêiner própria. A que o MultiPak usa
+(`docker.io/silkeh/solus:base`) não é oficial: é feita em CI pública no GitLab
+(`gitlab.com/silkeh/docker-solus`) a partir do repositório oficial Polaris, só com o componente
+`system.base`. Ela ocupa cerca de 800 MB em disco, contra 3,3 GB da imagem oficial de build
+`solbuild`. Ela pula os scripts de configuração dos pacotes, então o MultiPak a completa numa
+imagem local (`packages/solus_image.py`). O Distrobox não conhece o eopkg; o gancho de pré-inicialização do
+MultiPak acrescenta o que ele precisa (`assets/solus-setup.sh`).

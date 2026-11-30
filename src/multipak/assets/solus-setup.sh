@@ -1,12 +1,10 @@
 #!/bin/sh
-# MultiPak: prepare and update a Solus environment (run as root or with sudo).
-#
-#   (no option)  pre-init hook: Distrobox does not know eopkg, so this installs what
-#                Distrobox and MultiPak need and then marks the basic setup as done;
-#   --prepare    before each installation: refresh the package lists, add an icon
-#                theme, the SVG loader and the Breeze GTK theme, and follow the host's
-#                light or dark preference;
-#   --upgrade    update the whole environment, as distrobox upgrade cannot.
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# MultiPak: prepare (pre-init hook, --prepare) and update (--upgrade) a Solus environment,
+# run as root or with sudo.
+# Details: docs/howsoluscompatibilityworks.pt-BR.md, "Notas do código".
 command -v eopkg > /dev/null 2>&1 || exit 0
 set -eu
 

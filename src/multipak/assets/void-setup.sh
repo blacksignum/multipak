@@ -1,13 +1,10 @@
 #!/bin/sh
-# MultiPak: install and update in a Void Linux environment (run with sudo).
-#
-#   --install FILE PKGVER ARCH  install the selected .xbps through a short-lived local
-#                               repository, with dependencies from the configured ones;
-#   --upgrade                   update the whole environment.
-#
-# XBPS refuses every transaction while a newer xbps is available, so xbps is updated
-# first. Distrobox's own upgrade (xbps-install -Syu, without -y) also asks for
-# confirmation, and without a terminal it aborts and still exits 0.
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# MultiPak: install (--install FILE PKGVER ARCH) and update (--upgrade) in a Void Linux
+# environment, run with sudo.
+# Details: docs/howvoidcompatibilityworks.pt-BR.md, "Notas do código".
 set -eu
 
 update_xbps() {

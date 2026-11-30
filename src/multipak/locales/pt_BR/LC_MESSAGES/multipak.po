@@ -2887,9 +2887,6 @@ msgstr "Contêiner Android removido. Seus dados salvos foram preservados."
 msgid "Android container updated."
 msgstr "Contêiner Android atualizado."
 
-msgid "Android containers"
-msgstr "Contêineres Android"
-
 msgid "Android could not copy the additional OBB data. Existing files were preserved. {0}"
 msgstr "O Android não conseguiu copiar os dados OBB adicionais. Os arquivos existentes foram preservados. {0}"
 
@@ -2902,8 +2899,8 @@ msgstr "O Android não ficou pronto. Verifique a configuração gráfica e do si
 msgid "Android did not become ready: {0}"
 msgstr "O Android não ficou pronto: {0}"
 
-msgid "Android did not confirm that the application was reopened."
-msgstr "O Android não confirmou a reabertura do aplicativo."
+msgid "Android did not confirm that the application was restarted."
+msgstr "O Android não confirmou a reinicialização do aplicativo."
 
 msgid "Android did not confirm the ARM translation layer after updating."
 msgstr "O Android não confirmou a camada de tradução ARM após a atualização."
@@ -2995,9 +2992,6 @@ msgstr "Não foi possível determinar o estado do contêiner Android."
 msgid "Could not identify the Android display density."
 msgstr "Não foi possível identificar a densidade de tela do Android."
 
-msgid "Could not identify the Android version."
-msgstr "Não foi possível identificar a versão do Android."
-
 msgid "Could not load the Android settings window."
 msgstr "Não foi possível abrir a janela de configurações do Android."
 
@@ -3013,20 +3007,11 @@ msgstr "Não foi possível reiniciar o Android: {0}"
 msgid "Create"
 msgstr "Criar"
 
-msgid "Create Android container"
-msgstr "Criar contêiner Android"
-
-msgid "Create a container to keep your Android applications together."
-msgstr "Crie um contêiner para reunir seus aplicativos Android."
-
 msgid "Create a new Android environment"
 msgstr "Criar um novo ambiente Android"
 
 msgid "Create a new custom container"
 msgstr "Criar um novo contêiner personalizado"
-
-msgid "Create container"
-msgstr "Criar contêiner"
 
 msgid "Creating the Android container…"
 msgstr "Criando o contêiner Android…"
@@ -3082,11 +3067,8 @@ msgstr "Carregando ambientes Android…"
 msgid "More options"
 msgstr "Mais opções"
 
-msgid "MultiPak uses a modified version of Waydroid 1.6.3. The changes allow several separate Android containers, each with its own images, applications and data, network and shortcuts. They also integrate Android with Linux: links, notifications, media controls, volume per app, sending files and the choice of microphone and webcam.\n\nThe Waydroid installed on the system stays separate and is still offered as an option when installing."
-msgstr "O MultiPak usa uma versão modificada do Waydroid 1.6.3. As mudanças permitem vários contêineres Android separados, cada um com suas imagens, aplicativos e dados, rede e atalhos. Também integram o Android ao Linux: links, notificações, controles de mídia, volume por app, envio de arquivos e escolha do microfone e da webcam.\n\nO Waydroid instalado no sistema continua separado e disponível como opção na instalação."
-
-msgid "No Android containers yet"
-msgstr "Nenhum contêiner Android criado"
+msgid "MultiPak uses a modified version of Waydroid 1.6.3. The changes allow several separate Android containers, each with its own images, applications and data, network and shortcuts. The runtime preserves Waydroid's desktop notification support and integrates file transfers with Linux.\n\nThe Waydroid installed on the system stays separate and is still offered as an option when installing."
+msgstr "O MultiPak usa uma versão modificada do Waydroid 1.6.3. As mudanças permitem vários contêineres Android separados, cada um com suas imagens, aplicativos e dados, rede e atalhos. O runtime preserva o suporte a notificações no desktop do Waydroid e integra o envio de arquivos com o Linux.\n\nO Waydroid instalado no sistema continua separado e disponível como opção na instalação."
 
 msgid "Not prepared"
 msgstr "Não preparado"
@@ -3106,8 +3088,8 @@ msgstr "Operação concluída."
 msgid "Preferences applied."
 msgstr "Preferências aplicadas."
 
-msgid "Preferences saved. Reopen the application to apply mouse input changes."
-msgstr "Preferências salvas. Reabra o aplicativo para aplicar as alterações do mouse."
+msgid "Preferences saved. Restart the application to apply mouse input changes."
+msgstr "Preferências salvas. Reinicie o aplicativo para aplicar as alterações do mouse."
 
 msgid "Preparing the Android environment…"
 msgstr "Preparando o ambiente Android…"
@@ -3124,14 +3106,14 @@ msgstr "Remover contêiner Android?"
 msgid "Removing the Android container…"
 msgstr "Removendo o contêiner Android…"
 
-msgid "Reopen application…"
-msgstr "Reabrir aplicativo…"
+msgid "Restart application…"
+msgstr "Reiniciar aplicativo…"
 
-msgid "Reopen this application?"
-msgstr "Reabrir este aplicativo?"
+msgid "Restart this application?"
+msgstr "Reiniciar este aplicativo?"
 
-msgid "Reopening the application…"
-msgstr "Reabrindo o aplicativo…"
+msgid "Restarting the application…"
+msgstr "Reiniciando o aplicativo…"
 
 msgid "Saved Android application data will be preserved unless you select the option below."
 msgstr "Os dados salvos dos aplicativos Android serão preservados, a menos que você selecione a opção abaixo."
@@ -3232,8 +3214,8 @@ msgstr "O aplicativo acima foi preparado para smartphones e tablets Android. Rec
 msgid "The application was developed targeting {0}."
 msgstr "O aplicativo foi desenvolvido tendo o {0} como alvo."
 
-msgid "The application was reopened."
-msgstr "O aplicativo foi reaberto."
+msgid "The application was restarted."
+msgstr "O aplicativo foi reiniciado."
 
 msgid "The application, however, was developed targeting {0}."
 msgstr "O aplicativo, no entanto, foi desenvolvido tendo o {0} como alvo."
@@ -3285,9 +3267,6 @@ msgstr "Este aplicativo não possui uma arquitetura compatível com o Android di
 
 msgid "This application is already installed in Android. The existing installation was preserved."
 msgstr "Este aplicativo já está instalado no Android. A instalação existente foi preservada."
-
-msgid "This application requires a newer Android version (API {0})."
-msgstr "Este aplicativo exige uma versão mais recente do Android (API {0})."
 
 msgid "This application requires an ARM translation layer. Reopen the package and allow its installation in the review screen."
 msgstr "Este aplicativo exige uma camada de tradução ARM. Abra o pacote novamente e autorize a instalação na tela de confirmação."
@@ -3367,6 +3346,12 @@ msgstr "Os metadados do pacote indicam que ele foi feito para {0}, mais nova que
 msgid "This application requires {0} or later, and MultiPak can only create up to {1}. Therefore, it cannot be installed."
 msgstr "Este aplicativo exige {0} ou superior, e o MultiPak só consegue criar até o {1}. Por isso, não é possível instalá-lo."
 
+msgid "This application requires {0} or later, and MultiPak and Waydroid only support up to {1}. Therefore, it cannot be installed."
+msgstr "Este aplicativo exige {0} ou superior, e o MultiPak e o Waydroid só funcionam até o {1}. Por isso, não é possível instalá-lo."
+
+msgid "This application requires {0} or later, and the selected container uses {1}. Choose a newer Android version."
+msgstr "Este aplicativo exige {0} ou superior, e o contêiner escolhido usa o {1}. Escolha uma versão mais nova do Android."
+
 msgid "The package's metadata identifies it as part of the Arch Linux family, but does not distinguish Arch Linux from its derivatives. In these cases, the suggested environment is Arch Linux."
 msgstr "Os metadados do pacote identificam-no como pertencente à família Arch Linux, mas não distinguem o Arch de distribuições derivadas. Nesses casos, o ambiente sugerido é o Arch Linux."
 
@@ -3420,9 +3405,6 @@ msgstr "Atualizar %1?"
 
 msgid "Update all of them"
 msgstr "Atualizar todos"
-
-msgid "Waydroid integration"
-msgstr "Integração Waydroid"
 
 msgid "Welcome"
 msgstr "Bem-vindo(a)"
@@ -3523,9 +3505,6 @@ msgstr "Este pacote é para {0}, mas o ambiente Void Linux instala pacotes {1}. 
 msgid "The package's metadata identifies {0}."
 msgstr "Os metadados do pacote identificam o {0}."
 
-msgid "Open this application's links in Android"
-msgstr "Abrir os links deste aplicativo no Android"
-
 msgid "Start at login"
 msgstr "Ligar ao entrar"
 
@@ -3562,86 +3541,11 @@ msgstr "Não foi possível enviar {0}."
 msgid "the files"
 msgstr "os arquivos"
 
-msgid "Camera and microphone: %1"
-msgstr "Câmera e microfone: %1"
-
-msgid "Microphone"
-msgstr "Microfone"
-
-msgid "Android applications record from this microphone. A change applies to the next recording."
-msgstr "Os aplicativos Android gravam deste microfone. A troca vale a partir da próxima gravação."
-
-msgid "Linux default"
-msgstr "Padrão do Linux"
-
-msgid "{0} (disconnected)"
-msgstr "{0} (desligado)"
-
-msgid "Android did not confirm the microphone."
-msgstr "O Android não confirmou o microfone."
-
-msgid "The microphones could not be listed."
-msgstr "Não foi possível listar os microfones."
-
-msgid "Ask which app to use when a link can open in Android or on Linux"
-msgstr "Perguntar qual aplicativo usar quando um link puder abrir no Android ou no Linux"
-
-msgid "Only for addresses that another app or program also opens."
-msgstr "Só para endereços que outro aplicativo ou programa também abre."
-
-msgid "Open with — MultiPak"
-msgstr "Abrir com — MultiPak"
-
-msgid "Open this address with:"
-msgstr "Abrir este endereço com:"
-
-msgid "No program opens this address."
-msgstr "Nenhum programa abre este endereço."
-
-msgid "Could not open the address: {0}"
-msgstr "Não foi possível abrir o endereço: {0}"
-
-msgid "Could not load the window."
-msgstr "Não foi possível carregar a janela."
-
-msgid "This address cannot be opened."
-msgstr "Este endereço não pode ser aberto."
-
-msgid "Could not update the choice for Android app links: {0}"
-msgstr "Não foi possível atualizar a escolha dos links de aplicativos Android: {0}"
-
-msgid "Webcam"
-msgstr "Webcam"
-
-msgid "Android sees only this webcam. A change applies when Android restarts."
-msgstr "O Android vê só esta webcam. A troca vale quando o Android reiniciar."
-
-msgid "Restart Android"
-msgstr "Reiniciar o Android"
-
 msgid "Restarting Android…"
 msgstr "Reiniciando o Android…"
 
-msgid "Automatic (the first webcam that works)"
-msgstr "Automática (a primeira webcam que funciona)"
-
-msgid "No camera"
-msgstr "Nenhuma câmera"
-
-msgid "{0} — does not work in this Android (it needs {1})"
-msgstr "{0} — não funciona neste Android (ele precisa de {1})"
-
-msgid "Android did not confirm the webcam."
-msgstr "O Android não confirmou a webcam."
-
-msgid "Android 11: some camera apps, such as the Camera app, may not work."
-msgstr "Android 11: alguns apps de câmera, como o app Câmera, podem não funcionar."
-
 msgid "Send files"
 msgstr "Enviar arquivos"
-
-msgid "Camera and microphone"
-msgstr "Câmera e microfone"
 
 msgid "Remove container"
 msgstr "Remover contêiner"
@@ -3903,3 +3807,144 @@ msgstr "A instalação do {0} está agendada. Reinicie o computador para conclui
 
 msgid "{0} was installed using rpm-ostree. Restart your computer, then reopen the package to install your application."
 msgstr "O {0} foi instalado com o rpm-ostree. Reinicie o computador e abra o pacote novamente para instalar o aplicativo."
+
+msgid "Also delete the container's home folder"
+msgstr "Excluir também a pasta pessoal do contêiner"
+
+msgid "Applications in %1"
+msgstr "Aplicativos em %1"
+
+msgid "Applications running in %1 will close. Unsaved work may be lost."
+msgstr "Os aplicativos em execução em %1 serão fechados. O trabalho não salvo poderá ser perdido."
+
+msgid "Distrobox container"
+msgstr "Contêiner Distrobox"
+
+msgid "Files in this home folder will be permanently deleted."
+msgstr "Os arquivos desta pasta pessoal serão excluídos permanentemente."
+
+msgid "Install an application to create a Linux container, or create an Android container here."
+msgstr "Instale um aplicativo para criar um contêiner Linux ou crie um contêiner Android aqui."
+
+msgid "Invalid container action."
+msgstr "Ação de contêiner inválida."
+
+msgid "Loading containers…"
+msgstr "Carregando contêineres…"
+
+msgid "MultiPak containers"
+msgstr "Contêineres MultiPak"
+
+msgid "No MultiPak containers yet"
+msgstr "Nenhum contêiner MultiPak criado"
+
+msgid "No application shortcut was found."
+msgstr "Nenhum atalho do aplicativo foi encontrado."
+
+msgid "No applications registered in this container."
+msgstr "Nenhum aplicativo registrado neste contêiner."
+
+msgid "None"
+msgstr "Nenhum"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Registered applications: %1"
+msgstr "Aplicativos registrados: %1"
+
+msgid "Remove %1 and all applications inside it? The home folder will be preserved unless selected below."
+msgstr "Remover %1 e todos os aplicativos dentro dele? A pasta pessoal será preservada, a menos que você selecione a opção abaixo."
+
+msgid "Stop container"
+msgstr "Parar contêiner"
+
+msgid "The application list changed. Refresh and try again."
+msgstr "A lista de aplicativos mudou. Atualize e tente novamente."
+
+msgid "This is a preview. No container was changed."
+msgstr "Esta é uma prévia. Nenhum contêiner foi alterado."
+
+msgid "Update all packages in %1? This affects every application in the container."
+msgstr "Atualizar todos os pacotes em %1? Isso afeta todos os aplicativos do contêiner."
+
+msgid "View applications"
+msgstr "Ver aplicativos"
+
+msgid "Working on the container…"
+msgstr "Executando operação no contêiner…"
+
+msgid "The shared file is not accessible. Open MultiPak and select the original package again."
+msgstr "O arquivo compartilhado não está acessível. Abra o MultiPak e selecione o pacote original novamente."
+
+msgid "Create custom container"
+msgstr "Criar contêiner personalizado"
+
+msgid "Container type"
+msgstr "Tipo de contêiner"
+
+msgid "Linux distribution"
+msgstr "Distribuição Linux"
+
+msgid "The selected Linux image will be downloaded if needed. The container gets its own home folder; no application package will be installed."
+msgstr "A imagem Linux selecionada será baixada se necessário. O contêiner terá sua própria pasta pessoal; nenhum pacote de aplicativo será instalado."
+
+msgid "Install Distrobox and Podman before creating a Linux container."
+msgstr "Instale o Distrobox e o Podman antes de criar um contêiner Linux."
+
+msgid "Android (Waydroid)"
+msgstr "Android (Waydroid)"
+
+msgid "Linux (Distrobox)"
+msgstr "Linux (Distrobox)"
+
+msgid "Not available"
+msgstr "Não disponível"
+
+msgid "Name: %1"
+msgstr "Nome: %1"
+
+msgid "Container ID: %1"
+msgstr "ID do contêiner: %1"
+
+msgid "Android version: %1"
+msgstr "Versão do Android: %1"
+
+msgid "State: %1"
+msgstr "Estado: %1"
+
+msgid "Distribution: %1"
+msgstr "Distribuição: %1"
+
+msgid "Image: %1"
+msgstr "Imagem: %1"
+
+msgid "Home folder: %1"
+msgstr "Pasta pessoal: %1"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "System image build: %1"
+msgstr "Compilação da imagem system: %1"
+
+msgid "Vendor image build: %1"
+msgstr "Compilação da imagem vendor: %1"
+
+msgid "Data folder: %1"
+msgstr "Pasta dos dados: %1"
+
+msgid "Recreate shortcut"
+msgstr "Recriar atalho"
+
+msgid "The application is no longer installed in this container."
+msgstr "O aplicativo não está mais instalado neste contêiner."
+
+msgid "Start the container before recreating its shortcuts."
+msgstr "Inicie o contêiner antes de recriar os atalhos."
+
+msgid "Could not read the application's shortcuts."
+msgstr "Não foi possível ler os atalhos do aplicativo."
+
+msgid "Could not open Android."
+msgstr "Não foi possível abrir o Android."

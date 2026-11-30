@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Exercise the companion window without changing or restarting any real Android instance."""
 
 import os
@@ -6,11 +9,13 @@ import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
+from arguments import arguments
+
 PROJECT = Path(__file__).resolve().parents[2]
 if not os.environ.get("MULTIPAK_CHECK_INSTALLED"):
     sys.path.insert(0, str(PROJECT / "src"))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-os.environ.setdefault("MULTIPAK_LANGUAGE", "pt_BR")
+os.environ["MULTIPAK_LANGUAGE"] = "en"
 os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
 
 from PySide6.QtCore import QEvent, QObject  # noqa: E402
@@ -30,13 +35,12 @@ def wait(controller):
 
 
 def main():
+    args = arguments()
     app = QApplication([])
     app.setQuitOnLastWindowClosed(False)
     app.setStyle("Breeze")
     state = {
         "touch": False,
-        "keyboard": False,
-        "navigation": False,
         "arrows": False,
         "label": "MultiPak-Android-13",
     }
@@ -52,13 +56,13 @@ def main():
     def reopen(_runner, identifier, package, progress):
         assert identifier == "androida" and package == "com.sega.sonicdash"
         calls.append("reopen")
-        progress(-1, "Reiniciando…")
+        progress(-1, "Restarting…")
         return dict(state)
 
     with (
         tempfile.TemporaryDirectory() as directory,
-        patch("multipak.android_settings.configure", configure),
-        patch("multipak.android_settings.reopen", reopen),
+        patch("multipak.android.settings.configure", configure),
+        patch("multipak.android.settings.reopen", reopen),
     ):
         controller = AndroidSettings(Store(Path(directory)), "androida", "com.sega.sonicdash")
         controller.name = "Sonic Dash"
@@ -66,34 +70,31 @@ def main():
         try:
             controller.refresh()
             wait(controller)
-            assert controller.ready and not controller.keyboard and not controller.touch
+            assert controller.ready and not controller.touch and not controller.arrows
             touch = window.findChild(QObject, "androidMouseTouch")
-            keyboard = window.findChild(QObject, "androidVirtualKeyboard")
+            assert window.findChild(QObject, "androidVirtualKeyboard") is None
             arrows = window.findChild(QObject, "androidArrowGestures")
             assert arrows is not None and not arrows.property("checked")
-            assert not touch.property("checked") and not keyboard.property("checked")
+            assert not touch.property("checked")
             touch.setProperty("checked", True)
-            keyboard.setProperty("checked", True)
             arrows.setProperty("checked", True)
-            controller.save(
-                touch.property("checked"), keyboard.property("checked"), arrows.property("checked")
-            )
+            controller.save(touch.property("checked"), arrows.property("checked"))
             wait(controller)
-            assert state["touch"] and state["keyboard"] and state["arrows"]
-            assert "Reabra" in controller.status
-            output = PROJECT.parent / "work/android-mode-ui/android-app-settings.png"
+            assert state["touch"] and state["arrows"]
+            assert "Restart the application" in controller.status
+            output = args.output / "android-app-settings.png"
             output.parent.mkdir(exist_ok=True)
             QTest.qWait(350)
             assert window.grabWindow().save(str(output))
             controller.reopen()
             wait(controller)
             assert calls[-1] == "reopen"
-            assert "reaberto" in controller.status
-            controller.save(False, False, False)
+            assert "The application was restarted." in controller.status
+            controller.save(False, False)
             wait(controller)
-            assert not state["touch"] and not state["keyboard"]
+            assert not state["touch"] and not state["arrows"]
             assert window.isVisible()
-            print("Companion: defaults, save, reopen, translations and window lifecycle verified.")
+            print("Companion: defaults, save, reopen and window lifecycle verified.")
         finally:
             controller.shutdown()
             window.close()

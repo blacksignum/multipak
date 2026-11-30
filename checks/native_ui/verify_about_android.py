@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Verify backend version probes and the Waydroid explanation without running containers."""
 
 import os
@@ -6,11 +9,13 @@ import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
+from arguments import arguments
+
 PROJECT = Path(__file__).resolve().parents[2]
 if not os.environ.get("MULTIPAK_CHECK_INSTALLED"):
     sys.path.insert(0, str(PROJECT / "src"))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-os.environ.setdefault("MULTIPAK_LANGUAGE", "pt_BR")
+os.environ["MULTIPAK_LANGUAGE"] = "en"
 os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
 from PySide6.QtCore import QEvent, QMetaObject, QObject, QUrl, Slot  # noqa: E402
 from PySide6.QtGui import QDesktopServices  # noqa: E402
@@ -37,10 +42,11 @@ def find(window, name):
 
 
 def main():
+    args = arguments()
     app = QApplication([])
     app.setQuitOnLastWindowClosed(False)
     app.setStyle("Breeze")
-    output = PROJECT.parent / "work/android-mode-ui"
+    output = args.output
     with tempfile.TemporaryDirectory(prefix="multipak-about-android-") as temp:
         root = Path(temp)
         os.environ["XDG_DATA_HOME"] = str(root / "data")
@@ -50,6 +56,7 @@ def main():
             "podman": ("--version", "podman version 6.1.3"),
             "multipak-waydroid": ("--runtime-version", "1.1.0-waydroid-1.6.3"),
             "lxc-start": ("--version", "6.0.5"),
+            "bwrap": ("--version", "bubblewrap 0.11.0"),
         }
         for name, (flag, version) in commands.items():
             command = root / name
@@ -74,11 +81,12 @@ def main():
                 QTest.qWait(20)
         assert not engine._about_info.loading
         rows = {row["id"]: row for row in engine._about_info.backends}
-        assert list(rows) == ["Distrobox", "Podman", "Waydroid", "LXC"]
-        assert rows["Waydroid"]["name"] == "Waydroid (modificado)"
+        assert list(rows) == ["Distrobox", "Podman", "Waydroid", "LXC", "Bubblewrap"]
+        assert rows["Waydroid"]["name"] == "Waydroid (modified)"
         assert rows["Waydroid"]["version"] == "1.6.3", rows
         assert rows["Waydroid"]["path"] == str(root / "multipak-waydroid")
         assert rows["LXC"]["version"] == "6.0.5", rows
+        assert rows["Bubblewrap"]["version"] == "0.11.0", rows
         QTest.qWait(200)
 
         class Links(QObject):
@@ -107,11 +115,11 @@ def main():
         copy_button = find(dialog, "aboutCopyInformationButton")
         QMetaObject.invokeMethod(copy_button, "clicked")
         copied = app.clipboard().text()
-        assert "Python " in copied and "Waydroid (modificado) 1.6.3" in copied
+        assert "Python " in copied and "Waydroid (modified) 1.6.3" in copied
         assert engine._about_info.environment[0]["name"].endswith("(offscreen)")
         with patch("multipak.kirigami.about.host.is_flatpak", return_value=False):
             assert not engine._about_info.flatpak
-            assert "nativa" in engine._about_info.environment[0]["name"]
+            assert "Native installation" in engine._about_info.environment[0]["name"]
         with patch("multipak.kirigami.about.host.is_flatpak", return_value=True):
             assert engine._about_info.flatpak
             assert "Flatpak" in engine._about_info.environment[0]["name"]
@@ -133,7 +141,8 @@ def main():
         explanation = dialog.findChild(QObject, "aboutWaydroidDialog")
         assert explanation.property("opened")
         text = find(explanation, "aboutWaydroidExplanation").property("text")
-        assert "contêineres Android separados" in text
+        assert "preserves Waydroid's desktop notification support" in text
+        assert "separate Android containers" in text
         assert explanation.grabWindow().save(str(output / "about-waydroid-adaptations.png"))
         explanation.close()
         viewport = dialog.property("scrollContent").property("contentItem")
@@ -167,9 +176,9 @@ def main():
         missing = AboutInfo([])
         with patch("multipak.kirigami.about.host.which", return_value=None):
             missing.refresh()
-        assert all(row["version"] == "Não instalado" for row in missing.backends)
+        assert all(row["version"] == "Not installed" for row in missing.backends)
     print(
-        "Four read-only version probes, missing backends and Waydroid information dialog verified."
+        "Five read-only version probes, missing backends and Waydroid information dialog verified."
     )
 
 

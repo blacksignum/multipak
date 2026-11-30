@@ -1,8 +1,10 @@
 #!/bin/sh
-# MultiPak: prepare a Pisi Linux image before Distrobox sets it up.
-# Distrobox does not know the pisi package manager, so this pre-init hook installs
-# what Distrobox and MultiPak need and then marks the basic setup as done.
-# With --upgrade, it updates the container instead, as distrobox upgrade cannot.
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# MultiPak: prepare a Pisi Linux image before Distrobox sets it up. Distrobox does not
+# know pisi, so this pre-init hook installs what Distrobox and MultiPak need and marks
+# the basic setup as done. With --upgrade, it updates the container instead.
 command -v pisi > /dev/null 2>&1 || exit 0
 [ "$1" != --upgrade ] && [ -e /.containersetupdone ] && exit 0
 set -e

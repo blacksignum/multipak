@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 name: Publish Flatpak updates
 
 on:
@@ -12,10 +15,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validation:
+    if: github.repository == 'blacksignum/multipak' && !github.event.release.prerelease
+    uses: ./.github/workflows/check.yml
+
   build:
-    if: github.repository == 'goulielmos-linux/multipak' && !github.event.release.prerelease
+    needs: validation
+    if: github.repository == 'blacksignum/multipak' && !github.event.release.prerelease
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     permissions:
       contents: write
       pages: read
@@ -38,7 +46,7 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y flatpak flatpak-builder gnupg
+          sudo apt-get install -y flatpak flatpak-builder gnupg ostree dbus-x11 squashfs-tools
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak install --user --noninteractive flathub org.kde.Platform//6.11 org.kde.Sdk//6.11 io.qt.PySide.BaseApp//6.11
       - name: Import release signing key
@@ -51,19 +59,35 @@ jobs:
           install -d -m 700 "$GNUPGHOME"
           printf '%s' "$PRIVATE_KEY" | gpg --batch --import
           gpg --batch --list-secret-keys "$KEY_ID" > /dev/null
+      # Previous releases only accept the key they were given: stop before signing with another.
+      - name: Require the key previous releases trust
+        env:
+          KEY_ID: ${{ secrets.FLATPAK_GPG_KEY_ID }}
+        run: |
+          gpg --batch --export "$KEY_ID" > "$RUNNER_TEMP/release-key.gpg"
+          python3 checks/release/verify_release_key.py key --public-key "$RUNNER_TEMP/release-key.gpg" --published-key-url https://goulielmos-linux.github.io/multipak/multipak.gpg
       - name: Build signed release and update repository
         env:
           KEY_ID: ${{ secrets.FLATPAK_GPG_KEY_ID }}
           PAGES_URL: ${{ steps.pages.outputs.base_url }}
         run: |
-          python3 scripts/build_flatpak.py --local-source --expected-tag "$RELEASE_TAG" --gpg-key "$KEY_ID" --repo-url "$PAGES_URL/repo/"
-          python3 scripts/publish_flatpak.py --repository dist/flatpak/repo --output dist/pages --repo-url "$PAGES_URL/repo/" --gpg-key "$KEY_ID" --public-key dist/flatpak/multipak.gpg --version "${RELEASE_TAG#v}"
+          gh release download v1.0.2 --pattern 'multipak-1.0.2-x86_64.flatpak' --dir "$RUNNER_TEMP"
+          gh release download v1.0.3 --pattern 'multipak-1.0.3-x86_64.flatpak' --dir "$RUNNER_TEMP"
+          python3 scripts/build_flatpak.py --migration-bundle "$RUNNER_TEMP/multipak-1.0.3-x86_64.flatpak" --local-source --expected-tag "$RELEASE_TAG" --gpg-key "$KEY_ID" --repo-url "$PAGES_URL/repo/"
+          python3 scripts/publish_flatpak.py --legacy-output dist/legacy-pages --repository dist/flatpak/repo --output dist/pages --repo-url "$PAGES_URL/repo/" --gpg-key "$KEY_ID" --public-key dist/flatpak/multipak.gpg --version "${RELEASE_TAG#v}"
+      - name: Verify the signed bundle and previous installations before publication
+        run: |
+          flatpak install --user --noninteractive dist/flatpak/multipak-*-x86_64.flatpak
+          dbus-run-session -- python3 checks/release/verify_flatpak.py --expected-version "${RELEASE_TAG#v}" --output "$HOME/multipak-smoke"
+          dbus-run-session -- python3 checks/release/verify_flatpak_migration.py --repository dist/pages/repo --public-key dist/flatpak/multipak.gpg --previous-bundle "$RUNNER_TEMP/multipak-1.0.2-x86_64.flatpak" --previous-bundle "$RUNNER_TEMP/multipak-1.0.3-x86_64.flatpak" --expected-version "${RELEASE_TAG#v}" --output "$HOME/multipak-smoke/migration.json"
+      - name: Package the one-time migration for the personal Pages site
+        run: tar -C dist/legacy-pages -czf dist/flatpak/multipak-legacy-pages.tar.gz .
       - name: Verify release is still current
         run: |
           test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$RELEASE_TAG"
       - name: Attach installation files to the release
         run: |
-          gh release upload "$RELEASE_TAG" dist/flatpak/*.flatpak dist/flatpak/*.sha256 dist/pages/multipak.flatpakref dist/pages/multipak.flatpakrepo --clobber
+          gh release upload "$RELEASE_TAG" dist/flatpak/*.flatpak dist/flatpak/*.sha256 dist/flatpak/multipak-legacy-pages.tar.gz dist/pages/multipak.flatpakref dist/pages/multipak.flatpakrepo --clobber
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: dist/pages
@@ -83,6 +107,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     env:
       RELEASE_TAG: ${{ github.event.release.tag_name }}
       GH_TOKEN: ${{ github.token }}
@@ -93,3 +119,32 @@ jobs:
       - name: Publish update repository
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+
+  # The personal site redirects previous releases here: replace it only after this passes.
+  verify-site:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+      PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          persist-credentials: false
+      - name: Install verification tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ostree gnupg
+      - name: Verify the published repository and update policy
+        run: |
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/release-key.gpg" https://goulielmos-linux.github.io/multipak/multipak.gpg
+          python3 checks/release/verify_release_key.py site --url "$PAGE_URL" --public-key "$RUNNER_TEMP/release-key.gpg" --version "${RELEASE_TAG#v}"
+          {
+            echo "### The new update site is live"
+            echo "$PAGE_URL serves MultiPak ${RELEASE_TAG#v}, signed by the key previous releases trust."
+            echo "Now replace the personal site's contents with multipak-legacy-pages.tar.gz from this release."
+          } >> "$GITHUB_STEP_SUMMARY"

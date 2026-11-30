@@ -1,12 +1,15 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Update one container through Distrobox, with output streamed by the worker."""
 
 from pathlib import Path
 
+from multipak.containers.environments import copy_into, read_os_release
+from multipak.containers.progress import PackageProgress
 from multipak.localization import tr
 
 from . import host
-from .container_progress import PackageProgress
-from .environments import copy_into, read_os_release
 from .models import valid_environment_name
 from .process import CommandError
 
@@ -83,7 +86,7 @@ def _family(engine, name) -> str:
 
 def _check_identity(engine, name):
     """A container recorded by MultiPak must still be the one that answers to its name."""
-    from .containers import read_record
+    from multipak.containers.manager import read_record
 
     store = getattr(engine, "store", None)
     if store is None:

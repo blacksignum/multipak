@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Nonblocking companion window for applications in owned Android instances."""
 
 import argparse
@@ -11,7 +14,7 @@ from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickWindow
 from PySide6.QtWidgets import QApplication, QStyleFactory
 
-from multipak import android_settings as settings
+from multipak.android import settings
 from multipak.localization import tr
 from multipak.store import Store
 from multipak.worker import Worker
@@ -30,7 +33,7 @@ class AndroidSettings(QObject):
         self.worker_factory = worker_factory
         self.worker = None
         self._ready = False
-        self._touch = self._keyboard = self._arrows = self._links_android = False
+        self._touch = self._arrows = False
         self._label = identifier
         self._status = ""
         self._error = False
@@ -67,16 +70,8 @@ class AndroidSettings(QObject):
         return self._touch
 
     @Property(bool, notify=changed)
-    def keyboard(self):
-        return self._keyboard
-
-    @Property(bool, notify=changed)
     def arrows(self):
         return self._arrows
-
-    @Property(bool, notify=changed)
-    def linksAndroid(self):
-        return self._links_android
 
     @Property(str, notify=changed)
     def status(self):
@@ -107,8 +102,8 @@ class AndroidSettings(QObject):
             "read", lambda engine: settings.configure(engine.runner, self.identifier, self.package)
         )
 
-    @Slot(bool, bool, bool)
-    def save(self, touch, arrows, links_android):
+    @Slot(bool, bool)
+    def save(self, touch, arrows):
         if not self.ready:
             return
         self._start(
@@ -119,7 +114,6 @@ class AndroidSettings(QObject):
                 self.package,
                 touch=touch,
                 arrows=arrows,
-                links_android=links_android,
             ),
         )
 
@@ -136,19 +130,18 @@ class AndroidSettings(QObject):
 
     @Slot(object)
     def _succeeded(self, result):
-        self._touch, self._keyboard = result["touch"], result["keyboard"]
-        self._arrows, self._links_android = result["arrows"], result["links_android"]
+        self._touch, self._arrows = result["touch"], result["arrows"]
         self._label = result["label"]
         self._ready = True
         self._status = ""
         if self._operation == "save":
             self._status = (
-                tr("Preferences saved. Reopen the application to apply mouse input changes.")
+                tr("Preferences saved. Restart the application to apply mouse input changes.")
                 if result.get("touch_changed")
                 else tr("Preferences applied.")
             )
         elif self._operation == "reopen":
-            self._status = tr("The application was reopened.")
+            self._status = tr("The application was restarted.")
         self.changed.emit()
 
     @Slot(str, object)

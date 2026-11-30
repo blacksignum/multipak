@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Verify Android mode pages and routing with simulated operations only."""
 
 import os
@@ -6,11 +9,13 @@ import tempfile
 from dataclasses import replace
 from pathlib import Path
 
+from arguments import arguments
+
 PROJECT = Path(__file__).resolve().parents[2]
 if not os.environ.get("MULTIPAK_CHECK_INSTALLED"):
     sys.path.insert(0, str(PROJECT / "src"))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-os.environ.setdefault("MULTIPAK_LANGUAGE", "pt_BR")
+os.environ["MULTIPAK_LANGUAGE"] = "en"
 os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "org.kde.desktop")
 
 from PySide6.QtCore import QEvent, QObject, QPointF, Qt  # noqa: E402
@@ -18,7 +23,7 @@ from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from multipak import host  # noqa: E402
-from multipak.android_bundle import inspect_android  # noqa: E402
+from multipak.android.bundle import inspect_android  # noqa: E402
 from multipak.kirigami.live import LiveInstaller  # noqa: E402
 from multipak.kirigami.main import create_window  # noqa: E402
 from multipak.models import PackageInspection, Transaction  # noqa: E402
@@ -27,24 +32,25 @@ from multipak.worker import Worker  # noqa: E402
 
 
 def main():
+    args = arguments(apk=True)
     app = QApplication([])
     app.setQuitOnLastWindowClosed(False)
     app.setStyle("Breeze")
     host.is_flatpak = lambda: False
-    output = PROJECT.parent / "work/android-mode-ui"
-    output.mkdir(exist_ok=True)
-    apk = PROJECT.parent / "work/android-parser-sample.apk"
+    output = args.output
+    output.mkdir(parents=True, exist_ok=True)
+    apk = args.apk
     package = replace(inspect_android(apk), android_min_sdk=23, android_target_sdk=36)
     personal = dict(
         id="system-waydroid",
-        label="Waydroid (ambiente existente)",
+        label="Waydroid (existing environment)",
         personal=True,
         profile="",
         sdk=33,
         version="Android 13",
     )
     owned = dict(id="androida", label="MultiPak-Android-13", profile="android-13", sdk=33)
-    old = dict(id="androidb", label="Compatibilidade", profile="android-11", sdk=30)
+    old = dict(id="androidb", label="Compatibility", profile="android-11", sdk=30)
     calls = []
     prechecks = []
 
@@ -161,7 +167,7 @@ def main():
                 assert dialog is not None and dialog.property("opened")
                 explanation = dialog.findChild(QObject, "androidConfidenceExplanation")
                 text = explanation.property("text")
-                assert text.startswith("Confiança da identificação: Média.\n\n"), text
+                assert text.startswith("Identification confidence: Medium.\n\n"), text
                 assert all(
                     version in text for version in ("Android 6.0", "Android 13", "Android 16")
                 )

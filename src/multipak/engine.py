@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Installation state machine. Container lifecycle and journals stay outside the UI."""
 
 import hashlib
@@ -11,24 +14,13 @@ from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
 
-from multipak.localization import tr
-
-from . import (
-    alpine,
-    gentoo,
-    guest,
-    host,
-    puppy,
-    slackware,
-    slitaz_image,
-    solus_image,
-    void_image,
+from multipak.containers.distrobox_setup import DistroboxMissing, outdated_components
+from multipak.containers.environment_choices import (
+    container_base,
+    default_environment,
+    next_container_name,
 )
-from .container_progress import ImageProgress, PackageProgress
-from .desktop import export_desktops, register_container_icon, remove_container_icon
-from .distrobox_setup import DistroboxMissing, outdated_components
-from .environment_choices import container_base, default_environment, next_container_name
-from .environments import (
+from multipak.containers.environments import (
     CUSTOM_LABEL,
     OWNER_LABEL,
     SHARED_LABEL,
@@ -37,6 +29,27 @@ from .environments import (
     parse_os_release,
     read_os_release,
     release_identity,
+)
+from multipak.containers.progress import ImageProgress, PackageProgress
+from multipak.integration import guest
+from multipak.integration.desktop import (
+    export_desktops,
+    register_container_icon,
+    remove_container_icon,
+)
+from multipak.localization import tr
+from multipak.packages import (
+    alpine,
+    gentoo,
+    puppy,
+    slackware,
+    slitaz_image,
+    solus_image,
+    void_image,
+)
+
+from . import (
+    host,
 )
 from .metadata import inspect_package, read_xbps_info
 from .models import (
@@ -159,7 +172,7 @@ class Engine:
         android_profile="",
         android_label="",
     ) -> Transaction:
-        from . import android
+        from multipak.android import backend as android
 
         return android.install(
             self,
@@ -172,12 +185,12 @@ class Engine:
 
     def install_snap(self, package: Package, components=()) -> Transaction:
         """components: optional components of the snap to install with it."""
-        from . import snap
+        from multipak.snap import backend as snap
 
         return snap.install(self, package, components)
 
     def install_appimage(self, package: Package, **options) -> Transaction:
-        from . import appimage
+        from multipak.appimage import installer as appimage
 
         if package.kind != "appimage":
             raise ValueError(tr("Select an AppImage."))
@@ -388,7 +401,7 @@ class Engine:
                         raise Cancelled
                     outgoing.write(chunk)
 
-    def _create(self, environment: Environment, directory: Path) -> None:
+    def _create(self, environment: Environment, directory: Path, *, prepare_package=True) -> None:
         self._require_tx()
         if not self.tx.container_created:
             container = self._owned_container(self.runner)
@@ -569,7 +582,7 @@ class Engine:
         self.tx.container_id = container["Id"]
         self.tx.image_id = container.get("Image", "")
         self.store.save(self.tx)
-        from .containers import remember_container
+        from multipak.containers.manager import remember_container
 
         remember_container(self.store, self.tx)
         try:
@@ -578,6 +591,8 @@ class Engine:
             self._log(tr("Could not register the icon in Kontainer: {0}").format(exc))
         self._stage(-1, tr("Initializing the container…"))
         PackageProgress(self.progress).run(self.runner, self._enter("true"))
+        if not prepare_package:
+            return
         self._stage(35, tr("Copying the package to the container…"))
         self._prepare_guest_directory(self.runner)
         self._copy_into_guest(Path(guest.__file__), self.guest_helper)
@@ -688,15 +703,15 @@ class Engine:
     def retry(self, tx: Transaction) -> Transaction:
         """Resume creation, initialization or package work using the retained local snapshot."""
         if tx.method == "waydroid":
-            from . import android
+            from multipak.android import backend as android
 
             return android.retry(self, tx)
         if tx.method == "snap" and tx.package_kind == "snap":
-            from . import snap
+            from multipak.snap import backend as snap
 
             return snap.retry(self, tx)
         if tx.method == "appimage" and tx.package_kind == "appimage":
-            from . import appimage
+            from multipak.appimage import installer as appimage
 
             return appimage.retry(self, tx)
         if tx.method != "distrobox":
@@ -1239,15 +1254,15 @@ class Engine:
     def cleanup(self, tx: Transaction, *, preserve_environment: bool = False) -> None:
         """Destroy only owned resources. Preserve the journal if any deletion fails."""
         if tx.method == "waydroid":
-            from . import android
+            from multipak.android import backend as android
 
             return android.cleanup(self, tx)
         if tx.method == "snap" and tx.package_kind == "snap":
-            from . import snap
+            from multipak.snap import backend as snap
 
             return snap.cleanup(self, tx)
         if tx.method == "appimage" and tx.package_kind == "appimage":
-            from . import appimage
+            from multipak.appimage import installer as appimage
 
             return appimage.cleanup(self, tx)
         if tx.method != "distrobox":
@@ -1309,7 +1324,7 @@ class Engine:
                 raise
 
     def _remove_created_environment_files(self, runner: Runner, tx: Transaction) -> None:
-        from .containers import (
+        from multipak.containers.manager import (
             _check_home_references,
             _home_path,
             read_record,

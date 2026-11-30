@@ -79,13 +79,13 @@ Code paths are relative to `src/multipak`.
 
 | Module | Role |
 | --- | --- |
-| `pisi.py` | reads Pisi Linux **and** Solus (`Info.family` = `pisilinux` or `solus`) |
+| `packages/pisi.py` | reads Pisi Linux **and** Solus (`Info.family` = `pisilinux` or `solus`) |
 | `metadata.py` | ZIP → `pisi.read_info` → `eopkg` or `pisi` kind; Solus is x86_64 only |
 | `models.py` (`SOLUS_BASE_IMAGE`, `SOLUS_ENVIRONMENT`) | base image and local image `localhost/multipak-solus:base` |
-| `solus_image.py` | `podman pull` of the base + `podman build` of the local layer |
+| `packages/solus_image.py` | `podman pull` of the base + `podman build` of the local layer |
 | `engine.py` (`solus_setup_hook`, `_install_eopkg`) | pre-init hook and installation |
 | `assets/solus-setup.sh` | hook, `--prepare` and `--upgrade` |
-| `guest.py` (`EOPKG_DATABASE`, `pisi_dependents`) | state, files and refusal to remove |
+| `integration/guest.py` (`EOPKG_DATABASE`, `pisi_dependents`) | state, files and refusal to remove |
 | `updates.py` (`SCRIPTS["solus"]`) | updating through the script |
 | `assets/multipak-solus.xml` | MIME `application/x-eopkg-package` (`*.eopkg`, a ZIP subclass) |
 
@@ -135,7 +135,7 @@ reads `/usr/share/defaults/etc/sudo/sudoers`, which already includes `/etc/sudoe
 This also works in Solus containers MultiPak did not create (the script is copied on
 every installation).
 
-### 2.7 Inside the container (`guest.py`)
+### 2.7 Inside the container (`integration/guest.py`)
 
 The Pisi Linux functions, pointed at the `/var/lib/eopkg/package` database: state and
 files from the installed `metadata.xml`/`files.xml`; `pisi_dependents` reads the

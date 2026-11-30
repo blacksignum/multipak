@@ -92,15 +92,15 @@ Caminhos de código são relativos a `src/multipak`.
 
 | Módulo | Papel |
 | --- | --- |
-| `xbps.py` | lê `props.plist`/`files.plist` com `plistlib` e valida nome, `pkgver` e arquitetura |
+| `packages/xbps.py` | lê `props.plist`/`files.plist` com `plistlib` e valida nome, `pkgver` e arquitetura |
 | `metadata.py` (`_xbps_info`, `read_xbps_info`) | descompressão (zstd, xz, gzip, bzip2, tar puro) e detecção |
 | `models.py` (`VOID_ENVIRONMENTS`, `void_environment`, `void_variant`) | ambientes `void-rolling`, `void-musl` e `void-i686`, e a variante de um contêiner pela imagem |
-| `void_image.py` | imagem de 32 bits, baixada pelo digest e guardada com nome local |
+| `packages/void_image.py` | imagem de 32 bits, baixada pelo digest e guardada com nome local |
 | `engine.py` (`_install_xbps`, `_finish_install`) | checagem da arquitetura do contêiner, aviso e instalação |
 | `assets/void-setup.sh` | `--install FILE PKGVER ARCH` e `--upgrade` |
-| `guest.py` | estado (`xbps-query`), lista de arquivos e remoção |
+| `integration/guest.py` | estado (`xbps-query`), lista de arquivos e remoção |
 | `updates.py` (`SCRIPTS["void"]`) | atualização pelo script em vez do `distrobox upgrade` |
-| `file_associations.py`, `assets/` | tipo MIME para `*.xbps` |
+| `integration/file_associations.py`, `assets/` | tipo MIME para `*.xbps` |
 
 ### 2.2 Leitura, sem executar
 
@@ -124,7 +124,7 @@ outras são recusadas em `inspect_package`.
 ### 2.4 Escolha do ambiente
 
 A sugestão vem da arquitetura do pacote (`void-rolling`, `void-musl` ou `void-i686`),
-com confiança **Alta** (a ficha identifica o Void). Para um pacote que não é `noarch`, o
+com confiança **Forte** (a ficha identifica o Void). Para um pacote que não é `noarch`, o
 assistente só oferece o ambiente da arquitetura dele. Um contêiner existente só é
 reaproveitado se o os-release disser `ID=void`; como o os-release é igual nas três
 variantes, a variante vem da imagem do contêiner (`void_variant`). Antes de instalar,
@@ -153,7 +153,7 @@ inspect`, baixa por ele (a etiqueta continua na de 64 bits) e guarda a imagem co
 `engine._install_xbps` relê o arquivo copiado (`read_xbps_info`) e confere nome e
 versão antes de rodar o script, e acrescenta o aviso de assinatura à transação.
 
-### 2.6 No contêiner (`guest.py`)
+### 2.6 No contêiner (`integration/guest.py`)
 
 - Estado: `xbps-query -p pkgver` e `-p state` (precisa ser `installed`).
 - Arquivos: `xbps-query -f`; os links aparecem como `caminho -> alvo`, e o alvo é
@@ -182,3 +182,17 @@ versão antes de rodar o script, e acrescenta o aviso de assinatura à transaç�
 - Atualização manual: `distrobox enter MultiPak-Void-Linux -- sudo xbps-install -Su`.
 - Nos contêineres musl e de 32 bits, troque o nome por `MultiPak-Void-Linux-musl` ou
   `MultiPak-Void-Linux-32-bits`.
+
+## 3. Notas do código
+
+Detalhes que saíram dos comentários do código, para os cabeçalhos ficarem curtos.
+
+### `src/multipak/assets/void-setup.sh`
+
+- `--install ARQUIVO PKGVER ARQ`: instala o `.xbps` escolhido por um repositório local
+  temporário, com as dependências vindas dos repositórios configurados.
+- `--upgrade`: atualiza o ambiente inteiro.
+
+O XBPS recusa qualquer transação enquanto houver um xbps mais novo, por isso o xbps é atualizado
+primeiro. A atualização do próprio Distrobox (`xbps-install -Syu`, sem `-y`) pede confirmação e,
+sem terminal, desiste e ainda assim sai com 0.

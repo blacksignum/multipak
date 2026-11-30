@@ -1,11 +1,10 @@
 #!/bin/sh
-# MultiPak: prepare a Gentoo stage3 image before Distrobox sets it up.
-# Distrobox would compile its basic packages from source. This pre-init hook fetches
-# the package tree, switches to the desktop profile, turns on Gentoo's official binary
-# packages, installs what Distrobox and MultiPak need and marks the basic setup as done.
-# With --sync, it refreshes the package tree before an installation (at most once a day).
-# With --install FILE CATEGORY PF, it installs a .gpkg.tar and its dependencies.
-# With --upgrade, it updates the container instead, as distrobox upgrade cannot.
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# MultiPak: pre-init hook for a Gentoo stage3 image (binary packages, desktop profile),
+# and --sync, --install FILE CATEGORY PF and --upgrade.
+# Details: docs/howgentoocompatibilityworks.pt-BR.md, "Notas do código".
 command -v emerge > /dev/null 2>&1 || exit 0
 [ "$1" = "" ] && [ -e /.containersetupdone ] && exit 0
 set -e

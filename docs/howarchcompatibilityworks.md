@@ -74,11 +74,11 @@ Code paths are relative to `src/multipak`.
 | --- | --- |
 | `metadata.py` (`_arch_fields`, `_tar_stream`) | decompression and reading `.PKGINFO` |
 | `models.py` (`ROLLING_FAMILIES`) | `arch-rolling`, `MultiPak-Arch-Linux` |
-| `catalog.py` | the `docker.io/library/archlinux:latest` image |
-| `suggestions.py` | Medium confidence and the note about derivatives |
+| `containers/catalog.py` | the `docker.io/library/archlinux:latest` image |
+| `integration/suggestions.py` | Medium confidence and the note about derivatives |
 | `engine.py` (`_install_arch`) | `pacman -Syu` and `pacman -U` |
 | `package_check.py` (`check_pacman`) | new versions with a separate database |
-| `guest.py` | state (`pacman -Q`), files and removal |
+| `integration/guest.py` | state (`pacman -Q`), files and removal |
 | `assets/multipak-packages.xml` | MIME `application/x-archlinux-package` |
 
 ### 2.2 Reading and detection
@@ -104,7 +104,7 @@ Arch's os-release, which has no `VERSION_ID`. Old containers named
    would create a partial upgrade, which Arch does not support.
 2. `pacman -U --noconfirm <file>`.
 
-### 2.5 Inside the container (`guest.py`)
+### 2.5 Inside the container (`integration/guest.py`)
 
 State: `pacman -Q`. Files: `pacman -Qlq`; the `.desktop` files found become shortcuts.
 Removal: `pacman -R --noconfirm name`, without `-s` (dependencies stay) and without

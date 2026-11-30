@@ -1,3 +1,6 @@
+// Copyright © 2026 Goulielmos (for the MultiPak Project)
+// SPDX-License-Identifier: GPL-3.0-only
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as Controls
@@ -288,7 +291,7 @@ InformationWindow {
         title: qsTr("About the Waydroid changes")
         Controls.Label {
             objectName: "aboutWaydroidExplanation"
-            text: qsTr("MultiPak uses a modified version of Waydroid 1.6.3. The changes allow several separate Android containers, each with its own images, applications and data, network and shortcuts. They also integrate Android with Linux: links, notifications, media controls, volume per app, sending files and the choice of microphone and webcam.\n\nThe Waydroid installed on the system stays separate and is still offered as an option when installing.")
+            text: qsTr("MultiPak uses a modified version of Waydroid 1.6.3. The changes allow several separate Android containers, each with its own images, applications and data, network and shortcuts. The runtime preserves Waydroid's desktop notification support and integrates file transfers with Linux.\n\nThe Waydroid installed on the system stays separate and is still offered as an option when installing.")
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             Layout.fillWidth: true

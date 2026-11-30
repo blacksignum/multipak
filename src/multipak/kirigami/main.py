@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """MultiPak native installer; without a package, show visual examples only."""
 
 import argparse
@@ -14,10 +17,15 @@ from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuick import QQuickWindow
 from PySide6.QtWidgets import QApplication, QStyleFactory
 
-from multipak import DISPLAY_VERSION, alpine, gentoo
-from multipak.android_instances import valid_label
-from multipak.android_translation import preview_plan
-from multipak.catalog import package_environment  # noqa: E402
+from multipak import DISPLAY_VERSION
+from multipak.android.instances import valid_label
+from multipak.android.translation import preview_plan
+from multipak.containers.catalog import package_environment  # noqa: E402
+from multipak.integration.suggestions import (  # noqa: E402
+    android_suggestion_details,
+    android_version_mismatch,
+    suggestion_details,
+)
 from multipak.localization import tr
 from multipak.metadata import rpm_release_hints  # noqa: E402
 from multipak.models import (  # noqa: E402
@@ -36,7 +44,7 @@ from multipak.models import (  # noqa: E402
     package_profiles,
     rpm_environment,
 )
-from multipak.suggestions import android_suggestion_details, suggestion_details  # noqa: E402
+from multipak.packages import alpine, gentoo
 
 from .about import bind_about
 from .configuration import Configuration
@@ -232,7 +240,7 @@ class Welcome(QObject):
 
     @Property(str, notify=dataChanged)
     def distroboxPackageName(self):
-        from multipak.distrobox_setup import LABELS
+        from multipak.containers.distrobox_setup import LABELS
 
         return LABELS[getattr(self, "_distrobox_package", "distrobox")]
 
@@ -299,7 +307,7 @@ class Welcome(QObject):
 
     @Property("QVariantList", constant=True)
     def androidProfiles(self):
-        from multipak.android_instances import PROFILES
+        from multipak.android.instances import PROFILES
 
         return [{"id": p[0], "label": p[1], "sdk": p[3]} for p in PROFILES]
 
@@ -359,6 +367,15 @@ class Welcome(QObject):
     @Property(str, notify=dataChanged)
     def androidConfidenceExplanation(self):
         return self._android_suggestion()[1]
+
+    @Property(str, notify=dataChanged)
+    def androidVersionProblem(self):
+        """Shown in the advanced settings when the chosen Android is older than the app needs."""
+        if self.package is None:
+            return ""
+        return android_version_mismatch(
+            self.package, self.androidSelectedVersion, self.android_target_sdk()
+        )
 
     @Slot(bool)
     def chooseAndroidSuggested(self, suggested):
@@ -576,7 +593,7 @@ class Welcome(QObject):
         self.dataChanged.emit()
 
     def _installable_components(self):
-        from multipak.snap_components import installable
+        from multipak.snap.components import installable
 
         info = getattr(self.package, "snap", None)
         if info is None:
@@ -616,7 +633,7 @@ class Welcome(QObject):
     @Property(str, notify=dataChanged)
     def snapNetworkWarning(self):
         """One sentence for each port other computers on the network can connect to."""
-        from multipak.snap_meta import network_ports
+        from multipak.snap.meta import network_ports
 
         info = getattr(self.package, "snap", None)
         return _message_html("\n".join(network_ports(info))) if info else ""
@@ -628,7 +645,7 @@ class Welcome(QObject):
 
     @Property(str, notify=dataChanged)
     def snapBaseTitle(self):
-        from multipak.snap_meta import base_title
+        from multipak.snap.meta import base_title
 
         info = getattr(self.package, "snap", None)
         return base_title(info.base) if info is not None else ""
@@ -638,7 +655,7 @@ class Welcome(QObject):
         info = getattr(self.package, "snap", None)
         if info is None:
             return ""
-        from multipak.snap_meta import base_title
+        from multipak.snap.meta import base_title
 
         return tr("The package's metadata indicates that it was built for {0} ({1}).").format(
             base_title(info.base), info.base
@@ -653,7 +670,7 @@ class Welcome(QObject):
         info = getattr(self.package, "snap", None)
         if info is None:
             return ""
-        from multipak.snap import runtime_names
+        from multipak.snap.backend import runtime_names
 
         lines = []
         for name in runtime_names(info):
@@ -673,7 +690,7 @@ class Welcome(QObject):
         info = getattr(self.package, "snap", None)
         if info is None:
             return []
-        from multipak.snap_meta import limitation_sections
+        from multipak.snap.meta import limitation_sections
 
         alerts = limitation_sections(info, self.snap_component_choice(), self._snap_services)
         channel = getattr(self.package, "snap_channel", "")
@@ -724,7 +741,7 @@ class Welcome(QObject):
 
     @Property(str, notify=dataChanged)
     def appImageContainerName(self):
-        from multipak.appimage_container import CONTAINER_NAME
+        from multipak.appimage.container import CONTAINER_NAME
 
         return getattr(self, "_appimage_container_name", "") or CONTAINER_NAME
 
@@ -762,7 +779,7 @@ class Welcome(QObject):
     @Property(int, constant=True)
     def appImageCheckSeconds(self):
         """How long the isolated check runs the AppImage."""
-        from multipak.appimage_container import CHECK_SECONDS
+        from multipak.appimage.container import CHECK_SECONDS
 
         return CHECK_SECONDS
 
@@ -1165,7 +1182,7 @@ def main():
     else:
         engine, bridge, window = create_preview(app, args.name, version, args.packaging)
         if args.missing_dependencies and args.packaging == "APPIMAGE":
-            from multipak.appimage_dependencies import Dependency, DependencyReport
+            from multipak.appimage.dependencies import Dependency, DependencyReport
 
             bridge.set_dependency_report(
                 DependencyReport(

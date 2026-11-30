@@ -73,11 +73,11 @@ Caminhos de código são relativos a `src/multipak`.
 | --- | --- |
 | `metadata.py` (`_arch_fields`, `_tar_stream`) | descompressão e leitura do `.PKGINFO` |
 | `models.py` (`ROLLING_FAMILIES`) | `arch-rolling`, `MultiPak-Arch-Linux` |
-| `catalog.py` | imagem `docker.io/library/archlinux:latest` |
-| `suggestions.py` | confiança Média e texto sobre as distribuições derivadas |
+| `containers/catalog.py` | imagem `docker.io/library/archlinux:latest` |
+| `integration/suggestions.py` | confiança Média e texto sobre as distribuições derivadas |
 | `engine.py` (`_install_arch`) | `pacman -Syu` e `pacman -U` |
 | `package_check.py` (`check_pacman`) | versões novas com um banco de dados separado |
-| `guest.py` | estado (`pacman -Q`), arquivos e remoção |
+| `integration/guest.py` | estado (`pacman -Q`), arquivos e remoção |
 | `assets/multipak-packages.xml` | MIME `application/x-archlinux-package` |
 
 ### 2.2 Leitura e detecção
@@ -103,7 +103,7 @@ os-release do Arch, que não tem `VERSION_ID`. Contêineres antigos chamados
    uma atualização parcial, que o Arch não suporta.
 2. `pacman -U --noconfirm <arquivo>`.
 
-### 2.5 No contêiner (`guest.py`)
+### 2.5 No contêiner (`integration/guest.py`)
 
 Estado: `pacman -Q`. Arquivos: `pacman -Qlq`; os `.desktop` encontrados viram atalhos.
 Remoção: `pacman -R --noconfirm nome`, sem `-s` (as dependências ficam) e sem forçar.

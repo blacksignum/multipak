@@ -1,3 +1,6 @@
+// Copyright © 2026 Goulielmos (for the MultiPak Project)
+// SPDX-License-Identifier: GPL-3.0-only
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as Controls
@@ -105,9 +108,17 @@ Kirigami.ScrollablePage {
                     text: welcome.androidExistingVersion
                     Layout.fillWidth: true
                 }
+                Kirigami.InlineMessage {
+                    objectName: "androidVersionProblem"
+                    visible: welcome.androidVersionProblem.length > 0
+                    text: welcome.androidVersionProblem
+                    type: Kirigami.MessageType.Error
+                    Layout.fillWidth: true
+                }
                 Controls.Label {
-                    visible: !welcome.androidSelectionValid && (welcome.androidContainerMode !== "custom"
-                        || welcome.androidNewEnvironmentName.trim().length > 0)
+                    visible: !welcome.androidSelectionValid && welcome.androidVersionProblem.length === 0
+                        && (welcome.androidContainerMode !== "custom"
+                            || welcome.androidNewEnvironmentName.trim().length > 0)
                     text: qsTr("Choose an Android version compatible with this application and enter an environment name.")
                     wrapMode: Text.WordWrap; color: Kirigami.Theme.negativeTextColor; Layout.fillWidth: true
                 }

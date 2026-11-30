@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Signed release policy and shared reminder state for the desktop applications."""
 
 import base64
@@ -13,8 +16,8 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
-POLICY_URL = "https://goulielmos-linux.github.io/multipak/update-policy.json"
-APP_ID = "io.github.goulielmos_linux.multipak"
+POLICY_URL = "https://blacksignum.github.io/multipak/blacksignum/update-policy.json"
+APP_ID = "io.github.blacksignum.multipak"
 DAY = 24 * 60 * 60
 CHECK_INTERVAL = 60 * 60
 MAX_POLICY = 65536

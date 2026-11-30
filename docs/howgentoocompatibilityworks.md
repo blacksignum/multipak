@@ -75,13 +75,13 @@ Code paths are relative to `src/multipak`.
 
 | Module | Role |
 | --- | --- |
-| `gentoo.py` | reader, `is_candidate`, `dependency_lines` |
+| `packages/gentoo.py` | reader, `is_candidate`, `dependency_lines` |
 | `metadata.py` | detection after Arch, before Slackware |
 | `models.py` (`GENTOO_ENVIRONMENT`) | `gentoo-rolling`, `MultiPak-Gentoo-Linux` |
 | `engine.py` (`gentoo_setup_hook`, `_install_gentoo`) | hook and installation |
 | `assets/gentoo-setup.sh` | hook, `--sync`, `--install`, `--upgrade` |
-| `guest.py` (`gentoo_entries`, `gentoo_files`, `gentoo_dependents`) | the `/var/db/pkg` database |
-| `container_progress.py` | `>>> Emerging [binary] (N of M)` → percentage |
+| `integration/guest.py` (`gentoo_entries`, `gentoo_files`, `gentoo_dependents`) | the `/var/db/pkg` database |
+| `containers/progress.py` | `>>> Emerging [binary] (N of M)` → percentage |
 | `updates.py` (`SCRIPTS["gentoo"]`) | updating |
 | `assets/multipak-gentoo.xml` | MIME `application/x-gentoo-binary-package` (`*.gpkg.tar`) |
 
@@ -108,8 +108,8 @@ blockers. Hint `gentoo-rolling`, **High** confidence.
 6. A copy at `/usr/libexec/multipak-gentoo-setup.sh` and `/.containersetupdone`
    (Distrobox skips its package step; Python 3 already comes with the stage3).
 
-`--binpkg-respect-use=n` was discarded: it pulled in binaries with `abi_x86_32` and
-required USE changes.
+MultiPak does not use `--binpkg-respect-use=n`: with that option, `emerge` pulls in binaries
+with `abi_x86_32` and requires USE changes.
 
 ### 2.4 Installation (`engine._install_gentoo`)
 
@@ -125,7 +125,7 @@ required USE changes.
    --with-bdeps=n <file>`, and cleans the binary cache. The file's original name does
    not matter.
 
-### 2.5 Inside the container (`guest.py`)
+### 2.5 Inside the container (`integration/guest.py`)
 
 `/var/db/pkg/<cat>/<PF>/`: `CONTENTS` (`obj PATH MD5 MTIME`; the path may contain
 spaces) for the files; `RDEPEND`/`PDEPEND`, already evaluated, for the dependents.

@@ -1,19 +1,24 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 import base64
 import io
 import json
 import os
 import shlex
+import shutil
 import struct
+import subprocess
 import tarfile
 import threading
 from pathlib import Path
 
 import pytest
 
-os.environ.setdefault("MULTIPAK_LANGUAGE", "en")
+os.environ["MULTIPAK_LANGUAGE"] = "en"
 
 from multipak.engine import Engine  # noqa: E402
-from multipak.guest import MARKER  # noqa: E402
+from multipak.integration.guest import MARKER  # noqa: E402
 from multipak.process import CommandError  # noqa: E402
 from multipak.store import Store  # noqa: E402
 
@@ -23,7 +28,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 @pytest.fixture(autouse=True)
 def private_tmp_root(tmp_path_factory, monkeypatch):
     """Each snap's own /tmp, in the test's folder instead of the computer's /tmp."""
-    from multipak import snap
+    from multipak.snap import backend as snap
 
     root = tmp_path_factory.mktemp("private-tmp") / "root"
     monkeypatch.setattr(snap, "PRIVATE_TMP_ROOT", str(root))
@@ -309,3 +314,45 @@ def fake_engine(store, monkeypatch):
     engine.runner = runner
     engine.test_progress = progress
     return engine
+
+
+@pytest.fixture(scope="session")
+def qt_app():
+    """Keep the application alive while threaded Qt controllers are exercised."""
+    from PySide6.QtWidgets import QApplication
+
+    app = QApplication.instance() or QApplication([])
+    app.setQuitOnLastWindowClosed(False)
+    return app
+
+
+@pytest.fixture(scope="module")
+def keys(tmp_path_factory):
+    if not shutil.which("gpg"):
+        pytest.skip("GnuPG is required")
+    home = tmp_path_factory.mktemp("signing-fixture")
+    home.chmod(0o700)
+    command = ["gpg", "--homedir", str(home), "--batch"]
+    subprocess.run(
+        command
+        + [
+            "--pinentry-mode",
+            "loopback",
+            "--passphrase",
+            "",
+            "--quick-generate-key",
+            "MultiPak test fixture",
+            "ed25519",
+            "sign",
+            "0",
+        ],
+        check=True,
+        capture_output=True,
+    )
+    try:
+        yield (
+            subprocess.check_output(command + ["--export"]),
+            subprocess.check_output(command + ["--export-secret-keys"]),
+        )
+    finally:
+        subprocess.run(["gpgconf", "--homedir", str(home), "--kill", "gpg-agent"], check=False)

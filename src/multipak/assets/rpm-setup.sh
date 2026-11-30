@@ -1,16 +1,10 @@
 #!/bin/sh
-# MultiPak: prepare a Fedora, Mageia, openSUSE or ALT Linux environment before installing an
-# application. Run with sudo before each installation.
-#
-# Distrobox knows these package managers and installs what it needs, but their
-# images have no Breeze GTK theme, and openSUSE's has no icon theme nor SVG loader either:
-# applications then show broken toolbar icons and ignore the host's dark theme.
-#   - adds an icon theme, the SVG loader and the Breeze GTK 2 and 3 themes, when the
-#     distribution has them (not essential: the application installs without them);
-#   - follows the host user's dark preference: GTK 3 through
-#     gtk-application-prefer-dark-theme, GTK 2 by including Breeze or Breeze-Dark.
-#     The host's XSETTINGS sends an empty theme name, so a GTK 2 theme name would be
-#     ignored; an included gtkrc is not.
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
+# MultiPak: prepare a Fedora, Mageia, openSUSE or ALT Linux environment before each
+# installation (run with sudo): icon and GTK themes, and the host's dark preference.
+# Details: docs/howrpmcompatibilityworks.pt-BR.md, "Notas do código".
 set -u
 
 dark_preference() {

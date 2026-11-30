@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Nonblocking startup update notices shared by the manager and installer."""
 
 from pathlib import Path
@@ -6,7 +9,10 @@ from threading import Thread
 from PySide6.QtCore import Property, QObject, QTimer, QUrl, Signal, Slot
 from PySide6.QtGui import QDesktopServices
 
-from multipak import __version__, host
+from multipak import (
+    __version__,
+    host,
+)
 from multipak.localization import tr
 from multipak.update_notice import NoticeState
 

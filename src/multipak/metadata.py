@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Inspect package metadata without extracting payloads or executing package scripts."""
 
 import bz2
@@ -13,8 +16,9 @@ from contextlib import ExitStack
 from pathlib import Path
 
 from multipak.localization import tr
+from multipak.packages import alpine, gentoo, pisi, puppy, slackware, slitaz, xbps
 
-from . import alpine, gentoo, host, pisi, puppy, slackware, slitaz, xbps
+from . import host
 from .models import (
     GENTOO_ENVIRONMENT,
     SLITAZ_ENVIRONMENT,
@@ -175,7 +179,7 @@ def _package_metadata(
     if header.startswith(b"PK\x03\x04"):
         if not _pisi_archive(path):
             # Android apps (APK, APKM, APKS, XAPK) are ZIPs too; Alpine's .apk is a gzip TAR.
-            from .android_bundle import inspect_android
+            from multipak.android.bundle import inspect_android
 
             return "android", inspect_android(path)
         # PiSi and Solus packages are ZIPs with metadata.xml, files.xml and install.tar.xz;
@@ -395,7 +399,18 @@ def rpm_metadata_hint(release: str, distribution: str) -> str:
 
 
 def inspect_package(path: Path, runner: Runner) -> Package:
-    path = path.expanduser().resolve(strict=True)
+    path = path.expanduser()
+    try:
+        path = path.resolve(strict=True)
+    except FileNotFoundError as error:
+        if re.match(r"^/run/(?:flatpak/doc|user/[0-9]+/doc)(?:/|$)", str(path)):
+            raise ValueError(
+                tr(
+                    "The shared file is not accessible. "
+                    "Open MultiPak and select the original package again."
+                )
+            ) from error
+        raise
     if not path.is_file():
         raise ValueError(tr("Select a regular file."))
     kind, info = _package_metadata(path)
@@ -403,11 +418,11 @@ def inspect_package(path: Path, runner: Runner) -> Package:
         assert isinstance(info, Package)
         return info
     if kind == "appimage":
-        from .appimage import inspect_appimage
+        from multipak.appimage.installer import inspect_appimage
 
         return inspect_appimage(path, runner)
     if kind == "snap":
-        from .snap import inspect_snap
+        from multipak.snap.backend import inspect_snap
 
         return inspect_snap(path, runner)
     hint = ""

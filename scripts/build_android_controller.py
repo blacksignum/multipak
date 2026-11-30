@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Build the MultiPak Android Controller app with Android SDK 33+ and JDK 17.
 
 Pass --java-home, --build-tools, --android-jar and a persistent --keystore.
@@ -6,26 +9,42 @@ The keystore password is read from MULTIPAK_KEYSTORE_PASSWORD.
 """
 
 import argparse
+import hashlib
 import os
+import shutil
 import subprocess
 import tempfile
 import zipfile
 from pathlib import Path
 
 
+def source_digest(source):
+    """Identify all controller inputs independently of APK timestamps and signing keys."""
+    digest = hashlib.sha256()
+    for path in sorted(source.rglob("*")):
+        if path.is_file():
+            digest.update(path.relative_to(source).as_posix().encode() + b"\0")
+            digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("java-home", "build-tools", "android-jar", "keystore"):
         parser.add_argument("--" + name, required=True, type=Path)
+    parser.add_argument(
+        "--output", type=Path, help="Write a test APK without replacing the bundled APK"
+    )
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     source = root / "android/controller"
-    output = root / "vendor/waydroid/assets/multipak-controller.apk"
-    output.parent.mkdir(exist_ok=True)
+    output = args.output or root / "third_party/waydroid/assets/multipak-controller.apk"
+    output.parent.mkdir(parents=True, exist_ok=True)
     env = {**os.environ, "JAVA_HOME": str(args.java_home)}
     env["PATH"] = str(args.java_home / "bin") + os.pathsep + env["PATH"]
     if not env.get("MULTIPAK_KEYSTORE_PASSWORD"):
         raise SystemExit("Set MULTIPAK_KEYSTORE_PASSWORD for the existing signing key")
+    digest = source_digest(source)
 
     def run(*command):
         subprocess.run([str(part) for part in command], check=True, env=env)
@@ -68,6 +87,7 @@ def main():
         )
         with zipfile.ZipFile(build / "unsigned.apk", "a", zipfile.ZIP_DEFLATED) as archive:
             archive.write(build / "classes.dex", "classes.dex")
+            archive.writestr("assets/multipak-source.sha256", digest + "\n")
         run(args.build_tools / "zipalign", "-f", "4", build / "unsigned.apk", build / "aligned.apk")
         run(
             args.build_tools / "apksigner",
@@ -76,11 +96,24 @@ def main():
             args.keystore,
             "--ks-pass",
             "env:MULTIPAK_KEYSTORE_PASSWORD",
+            # Android installs the app from the APK alone; no .idsig file beside it.
+            "--v4-signing-enabled",
+            "false",
             "--out",
-            output,
+            build / "signed.apk",
             build / "aligned.apk",
         )
-        run(args.build_tools / "apksigner", "verify", output)
+        run(args.build_tools / "apksigner", "verify", build / "signed.apk")
+        if source_digest(source) != digest:
+            raise RuntimeError("Controller sources changed during compilation")
+        with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+        try:
+            shutil.copyfile(build / "signed.apk", temporary)
+            temporary.chmod(0o644)
+            temporary.replace(output)
+        finally:
+            temporary.unlink(missing_ok=True)
     print(output)
 
 

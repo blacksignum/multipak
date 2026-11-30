@@ -4,12 +4,9 @@
 
 *In development.*
 
-**MultiPak** is a graphical tool for atomic Linux systems that installs packages in
-multiple formats without modifying the base system.
+**MultiPak**
 
-Just open a package file, and the **Installation Wizard** handles the rest. To update
-apps, uninstall them, manage the Waydroid integration, or adjust MultiPak's settings,
-open the **Application Manager** from your launcher.
+MultiPak is a graphical tool for atomic Linux systems that installs packages in multiple formats without modifying the base system. Just open a package file, and the Installation Wizard handles the rest.
 
 ## Features
 
@@ -18,9 +15,8 @@ open the **Application Manager** from your launcher.
 - **Installs snaps without snapd**, from a file, a link or the Snap Store, background
   services included.
 - **Runs AppImages**, even those that need libraries your system lacks.
-- **Installs Android apps** in Android containers based on Waydroid, managed from the
-  Waydroid integration, whose look was inspired by
-  [Kontainer](https://github.com/DenysMb/Kontainer).
+- **Installs Android apps** in separate Android 11 or 13 containers using Waydroid.
+  Manage the containers in MultiPak and share files between Android and Linux.
 - **Always up to date:** new distribution releases show up on their own, without a
   MultiPak update (except Slackware and Pisi Linux).
 - **Shows everything before installing**: the application, the container and how sure
@@ -45,7 +41,7 @@ open the **Application Manager** from your launcher.
 | Puppy Linux | `.pet` | [↗](docs/howpuppycompatibilityworks.md) |
 | Snap | `.snap` | [↗](docs/howsnapcompatibilityworks.md) |
 | AppImage (types 1 and 2) | `.AppImage` | [↗](docs/howappimagecompatibilityworks.md) |
-| Android | `.apk`\*, `.apkm`, `.apks`, `.xapk` | — |
+| Android | `.apk`\*, `.apkm`, `.apks`, `.xapk` | [↗](docs/howandroidcompatibilityworks.md) |
 
 \* Alpine packages and Android apps share the `.apk` extension; MultiPak tells them apart
 by their contents.
@@ -75,7 +71,7 @@ by their contents.
 MultiPak is a single Flatpak with both the Installation Wizard and the Application
 Manager.
 
-1. Download the `.flatpak` file from [Releases](https://github.com/goulielmos-linux/multipak/releases).
+1. Download the `.flatpak` file from [Releases](https://github.com/blacksignum/multipak/releases).
 2. Open it with a Flatpak installer, such as Bazaar, Discover, GNOME Software or
    Warehouse, and click **Install**.
 
@@ -105,9 +101,10 @@ Snaps only need bubblewrap, which Flatpak already requires; snapd is not used. B
 installing a snap, MultiPak says what it cannot provide for it.
 
 Android apps need Waydroid, a Wayland session, systemd and PolicyKit. MultiPak creates
-its own Android 13 or Android 11 containers and never changes the system's Waydroid;
-creating one asks for authorization and downloads Android images. Optional ARM
-translation is available for Android 13 on x86_64.
+its own Android 13 or Android 11 containers and neither initializes nor changes the settings
+of the system's Waydroid; creating one asks for authorization and downloads Android images.
+Optional ARM translation is available for Android 13 on x86_64.
+[See how the Waydroid integration works](docs/howwaydroidintegrationworks.md).
 
 ## Important notes
 
@@ -120,6 +117,7 @@ translation is available for Android 13 on x86_64.
   conflicts, affect system updates and needs a restart.
 - When you uninstall the last application of a container, MultiPak offers to delete the
   container. Its home folder is kept unless you choose otherwise.
+  [See how MultiPak manages containers](docs/howcontainermanagementworks.md).
 
 ## Documentation
 

@@ -1,0 +1,56 @@
+MultiPak named-instance runtime, version 1.1.0
+
+Upstream: Waydroid 1.6.3
+https://github.com/waydroid/waydroid/tree/5b7e2e71be3f6bfaaaab3b461251dacaf1ce4991
+Copyright: the Waydroid authors, as identified in the source files.
+License: GNU GPL version 3 or later; see LICENSE and LICENSES/GPL-3.0-or-later.txt.
+
+Modified in 2026 by Goulielmos (for the MultiPak Project). Our modifications, marked "MultiPak" in
+the code, are distributed under GPL-3.0-only (LICENSES/GPL-3.0-only.txt).
+
+MultiPak uses a modified version of Waydroid 1.6.3. The changes allow several separate
+Android containers, each with its own images, applications and data, network and shortcuts.
+They preserve Waydroid desktop notifications and integrate file transfers with Linux.
+The Waydroid
+installed on the system stays separate. How it works:
+https://github.com/blacksignum/multipak/blob/main/docs/howwaydroidintegrationworks.md
+
+Credits: the separate containers follow the idea of Waydroid PR #1990
+(https://github.com/waydroid/waydroid/pull/1990, not applied as a patch), and SELinux
+labeling follows the Fedora Waydroid package (https://src.fedoraproject.org/rpms/waydroid).
+Turning off the boot animation, network time and OTA dexopt, and mounting an empty perfetto.rc,
+follows Valve's Lepton (https://gitlab.steamos.cloud/frame-public/lepton).
+
+Modified upstream files:
+  data/configs/waydroid.seccomp (the line "ioctl errno 1 [...]"; LXC needs the
+    version and the policy type on the first two lines, so the file has no notice)
+  data/scripts/waydroid-net.sh
+  tools/__init__.py
+  tools/actions/app_manager.py
+  tools/actions/container_manager.py
+  tools/actions/initializer.py
+  tools/actions/session_manager.py
+  tools/actions/upgrader.py
+  tools/config/__init__.py
+  tools/helpers/arguments.py
+  tools/helpers/drivers.py
+  tools/helpers/images.py
+  tools/helpers/ipc.py
+  tools/helpers/lxc.py
+  tools/helpers/mount.py
+  tools/helpers/net.py
+  tools/interfaces/IPlatform.py
+  tools/services/notification_manager.py
+  tools/services/user_manager.py
+
+Files written for MultiPak, Copyright © 2026 Goulielmos (for the MultiPak Project), GPL-3.0-only:
+  multipak-waydroid
+  multipak_desktop.py
+  multipak_files.py
+  multipak_input.py
+  multipak_instance.py
+  multipak_outbox.py
+  multipak_session.py
+  data/configs/empty.rc (empty on purpose: mounted over Android's perfetto.rc)
+  assets/multipak-controller.apk (the MultiPak Android Controller, built from android/controller
+    in the MultiPak repository)

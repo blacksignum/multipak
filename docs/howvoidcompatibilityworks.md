@@ -92,15 +92,15 @@ Code paths are relative to `src/multipak`.
 
 | Module | Role |
 | --- | --- |
-| `xbps.py` | reads `props.plist`/`files.plist` with `plistlib` and validates name, `pkgver` and architecture |
+| `packages/xbps.py` | reads `props.plist`/`files.plist` with `plistlib` and validates name, `pkgver` and architecture |
 | `metadata.py` (`_xbps_info`, `read_xbps_info`) | decompression (zstd, xz, gzip, bzip2, plain tar) and detection |
 | `models.py` (`VOID_ENVIRONMENTS`, `void_environment`, `void_variant`) | the `void-rolling`, `void-musl` and `void-i686` environments, and a container's variant from its image |
-| `void_image.py` | the 32-bit image, pulled by digest and stored under a local name |
+| `packages/void_image.py` | the 32-bit image, pulled by digest and stored under a local name |
 | `engine.py` (`_install_xbps`, `_finish_install`) | container architecture check, warning and installation |
 | `assets/void-setup.sh` | `--install FILE PKGVER ARCH` and `--upgrade` |
-| `guest.py` | state (`xbps-query`), file list and removal |
+| `integration/guest.py` | state (`xbps-query`), file list and removal |
 | `updates.py` (`SCRIPTS["void"]`) | updating through the script instead of `distrobox upgrade` |
-| `file_associations.py`, `assets/` | MIME type for `*.xbps` |
+| `integration/file_associations.py`, `assets/` | MIME type for `*.xbps` |
 
 ### 2.2 Reading the package without running it
 
@@ -155,7 +155,7 @@ inspect`, pulls it by that digest (the tag stays on the 64-bit image) and stores
 and version before running the script, and adds the signature warning to the
 transaction.
 
-### 2.6 Inside the container (`guest.py`)
+### 2.6 Inside the container (`integration/guest.py`)
 
 - State: `xbps-query -p pkgver` and `-p state` (must be `installed`).
 - Files: `xbps-query -f`; links appear as `path -> target`, and the target is cut off.

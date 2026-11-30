@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Resolve existing application icons without launching or querying containers."""
 
 import configparser
@@ -66,3 +69,29 @@ def application_icon(store, transaction):
             if icon:
                 return icon
     return _source(package) or GENERIC_ICON
+
+
+def application_name(store, transaction):
+    """Prefer the launcher title to the package identifier."""
+    from multipak.localization import current_language
+
+    language = current_language().replace("-", "_")
+    for name in transaction.launchers:
+        parser = configparser.ConfigParser(interpolation=None, strict=False)
+        try:
+            parser.read(store.launcher(transaction, name), encoding="utf-8")
+            for key in (f"Name[{language}]", f"Name[{language.split('_')[0]}]", "Name"):
+                value = parser.get("Desktop Entry", key, fallback="").strip()
+                if value:
+                    container = (
+                        transaction.android_environment_label
+                        if transaction.method == "waydroid"
+                        else transaction.container
+                    )
+                    for suffix in (f" ({container})", f" — {container}"):
+                        if container and value.endswith(suffix):
+                            return value[: -len(suffix)]
+                    return value
+        except (OSError, UnicodeError, ValueError, configparser.Error):
+            continue
+    return transaction.package_name

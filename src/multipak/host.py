@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Host commands and shared paths for Flatpak and native development builds."""
 
 import os
@@ -8,7 +11,8 @@ from functools import lru_cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-APP_ID = "io.github.goulielmos_linux.multipak"
+APP_ID = "io.github.blacksignum.multipak"
+PREVIOUS_APP_ID = "io.github.goulielmos_linux.multipak"
 LEGACY_APP_ID = "io.github.multipak.manager"
 HOST_TOOLS = frozenset(
     {
@@ -26,6 +30,7 @@ HOST_TOOLS = frozenset(
         "xdg-mime",
         "update-mime-database",
         "update-desktop-database",
+        "gio",
         "kbuildsycoca6",
         "setsid",
         "waydroid",
@@ -47,15 +52,9 @@ HOST_TOOLS = frozenset(
     }
 )
 
-# setsid gives every operation its own host session. The guard also handles the
-# launcher dying before it can forward cancellation. It holds the process group
-# until cleanup, so its ID cannot be reused by an unrelated process.
-#
-# From a Flatpak, $PPID is the host's setsid, not MultiPak's launcher, and
-# flatpak-spawn outlives a launcher killed outright, so --watch-bus never fires
-# either. The lifeline is what tells: the read end of a pipe whose only write end
-# the launcher holds, forwarded as $MULTIPAK_LIFELINE. It reaches end of file as
-# soon as the launcher ends, however it ends, and the group is ended with it.
+# setsid gives every operation its own host session. The guard holds the process group
+# until cleanup, so its ID is not reused, and ends it when the launcher ends, however it
+# ends: in the Flatpak, $MULTIPAK_LIFELINE closes when the launcher goes away.
 # dash, the host shell of some systems, redirects only descriptors 0 to 9.
 _SUPERVISOR = r"""
 leader=$$
@@ -226,4 +225,4 @@ def accessible_file(source):
 
 
 def installer_desktop_id():
-    return APP_ID + ".installer" if is_flatpak() else "io.github.multipak.installer"
+    return APP_ID if is_flatpak() else "io.github.multipak.installer"

@@ -56,7 +56,7 @@ com um link para ver quais) e mostra duas opções:
 
 - **"Instalar o aplicativo e suas dependências (recomendado)":** é a que já vem
   escolhida;
-- **"Instalar só o aplicativo"**.
+- **"Instalar apenas o aplicativo"**.
 
 Na opção recomendada, entra em cena **um contêiner**. Mas o AppImage em si **não é
 instalado dentro dele**: a cópia e a pasta extraída continuam na pasta do MultiPak
@@ -77,7 +77,7 @@ sua pasta pessoal), mas o processo roda lá dentro e usa as bibliotecas do cont�
 - o seu sistema não é alterado: as dependências instaladas ficam dentro do
   contêiner.
 
-Se você escolher "Instalar só o aplicativo", ele fica fora do contêiner (na pasta do
+Se você escolher "Instalar apenas o aplicativo", ele fica fora do contêiner (na pasta do
 MultiPak, como em 1.2; sem rpm-ostree). Nesse caso o MultiPak **não instala nada do que
 falta**: o aplicativo provavelmente não vai abrir até você mesmo buscar e instalar essas
 dependências no sistema, por conta própria (em sistemas atômicos baseados no Fedora,
@@ -147,18 +147,18 @@ Caminhos de código são relativos a `src/multipak`.
 
 | Módulo | Papel |
 | --- | --- |
-| `appimage.py` | leitor do formato (ELF + SquashFS/ISO), instalação, atalho, atualização com volta atrás, lançamento, limpeza |
-| `appimage_dependencies.py` | análise estática de dependências (ELF `DT_NEEDED`, versão de glibc, imports Python) e sonda no sistema |
-| `appimage_container.py` | contêiner Fedora compartilhado, instalação com DNF e PyPI, teste isolado, reparo |
-| `appimage_updates.py` | fontes de atualização, consulta às APIs, cache, download conferido, detecção de cópias em uso |
-| `appimage_launcher.py` | o comando `multipak-appimage` chamado pelos atalhos; avisa por notificação quando falha |
-| `file_associations.py` + `assets/multipak-appimage.xml` | tipo MIME para abrir `.AppImage` com o MultiPak |
+| `appimage/installer.py` | leitor do formato (ELF + SquashFS/ISO), instalação, atalho, atualização com volta atrás, lançamento, limpeza |
+| `appimage/dependencies.py` | análise estática de dependências (ELF `DT_NEEDED`, versão de glibc, imports Python) e sonda no sistema |
+| `appimage/container.py` | contêiner Fedora compartilhado, instalação com DNF e PyPI, teste isolado, reparo |
+| `appimage/updates.py` | fontes de atualização, consulta às APIs, cache, download conferido, detecção de cópias em uso |
+| `appimage/launcher.py` | o comando `multipak-appimage` chamado pelos atalhos; avisa por notificação quando falha |
+| `integration/file_associations.py` + `assets/multipak-appimage.xml` | tipo MIME para abrir `.AppImage` com o MultiPak |
 | `kirigami/live.py` | inspeção antes de instalar (`inspect_installation`, `appimage_dependencies`, `appimage_environment`) |
 | `kirigami/main.py` | escolhas do assistente (`appimage_options`: contêiner sim/não, teste sim/não) |
 | `kirigami/manager.py` | atualizações, reparo e exclusão de AppImages no Gerenciador |
-| `containers.py` | regras comuns de contêiner: quem ainda usa, remoção conferida |
+| `containers/manager.py` | referências a contêineres e verificações de remoção |
 
-### 2.2 Leitura do arquivo, sem executar (`appimage.py`)
+### 2.2 Leitura do arquivo, sem executar (`appimage/installer.py`)
 
 - **`elf_info`** lê o cabeçalho ELF e exige a assinatura `AI\x01` ou `AI\x02` no
   byte 8 (tipos 1 e 2 da especificação). A arquitetura do ELF (`e_machine`: x86_64,
@@ -231,11 +231,11 @@ os casos em que o nome do pacote Fedora é outro (`yaml` → `python3-pyyaml`, `
 `python3-gobject`, `PIL` → `python3-pillow`, `_tkinter` → `python3-tkinter`…). Uma
 glibc nova demais é apontada, mas não tem pacote a instalar.
 
-### 2.4 Instalação (`appimage.install` → `_complete`)
+### 2.4 Instalação (`appimage/installer.py`, `install` → `_complete`)
 
 No assistente (`AppImagePage.qml`), se `report.required` não estiver vazio, aparecem
 dois `MethodCard`: "Instalar o aplicativo e suas dependências (recomendado)" e
-"Instalar só o aplicativo". `kirigami/main.set_dependency_report` deixa o primeiro
+"Instalar apenas o aplicativo". `kirigami/main.set_dependency_report` deixa o primeiro
 escolhido (`_appimage_container = True`) e põe `_appimage_verify = True`. Existe o
 slot `setAppImageVerify`, mas **nenhuma tela o usa** hoje: na prática o teste isolado
 sempre roda quando o contêiner é escolhido, e a página de confirmação
@@ -270,10 +270,11 @@ Uma falha registra o erro na transação (`record_install_failure`). **Tentar de
 **O atalho** (`_desktop`) é o `.desktop` do próprio AppImage reescrito em
 `~/.local/share/applications/multipak-<id>-appimage.desktop`:
 
-- `Exec` passa a chamar `flatpak run --command=multipak-appimage
-  io.github.goulielmos_linux.multipak -- <id> …` (fora do Flatpak:
-  `python3 appimage_launcher.py <id> …`);
-- um prefixo `env VAR=valor` do `Exec` original vira `--setenv VAR=valor`;
+- No Flatpak, `Exec` chama `flatpak run --command=multipak-appimage
+  io.github.blacksignum.multipak -- <id> …`. A instalação nativa usa o comando
+  `multipak-appimage` instalado ou chama o lançador pelo caminho absoluto com o Python do sistema.
+- Um prefixo `env VAR=valor` do `Exec` original vira `--setenv VAR=valor` no Flatpak.
+  O atalho nativo mantém o prefixo `env`.
 - `%f %F %u %U` são mantidos, `%i` vira `--icon <ícone>`, `%c` vira o nome, `%k` sai,
   e os outros argumentos são mantidos com as aspas certas;
 - as seções `[Desktop Action …]` são preservadas; outras seções são removidas;
@@ -281,8 +282,9 @@ Uma falha registra o erro na transação (`record_install_failure`). **Tentar de
   `Hidden=false`, `NoDisplay=false`, `X-MultiPak-Method=appimage`;
 - `Icon` aponta para `appimages/<id>/icon.svg|png` (ou `application-x-executable`).
 
-`migrate_legacy_launchers` corrige atalhos antigos que chamavam o ID da versão Alpha
-(`io.github.multipak.manager`).
+`migrate_legacy_launchers` atualiza atalhos que usam um ID anterior do Flatpak,
+incluindo `io.github.goulielmos_linux.multipak` da versão 1.0.3 e
+`io.github.multipak.manager` de versões anteriores.
 
 ### 2.5 Onde ficam os arquivos
 
@@ -306,7 +308,7 @@ Os dados que o aplicativo grava (`~/.config/…`, `~/.local/share/…`) ficam na
 pessoal do usuário, como em qualquer AppImage, também no modo contêiner (o contêiner
 não tem pasta pessoal própria).
 
-### 2.6 Lançamento (`appimage.launch`, `appimage_launcher.py`)
+### 2.6 Lançamento (`launch` em `appimage/installer.py`, `appimage/launcher.py`)
 
 O atalho executa `multipak-appimage <id> [args]`, que acha a transação (precisa estar
 `installed`) e confere que `application.AppImage` é um arquivo comum. Depois, conforme
@@ -339,7 +341,7 @@ aplicativo num contêiner que tomou o nome. Qualquer erro do lançador vai para 
 dentro do Flatpak, com `gdbus`/`notify-send` como alternativa), porque um atalho não
 tem janela para mostrar erros.
 
-### 2.7 O contêiner de AppImages (`appimage_container.py`)
+### 2.7 O contêiner de AppImages (`appimage/container.py`)
 
 **Criação e reaproveitamento (`ensure_container`):**
 
@@ -407,7 +409,7 @@ tem janela para mostrar erros.
   não conseguiu vai para `appimage_missing`. Container e imagem temporários são
   removidos mesmo se a instalação for cancelada (`_cleanup_runner`).
 
-### 2.8 Atualizações (`appimage_updates.py`, `kirigami/manager.py`)
+### 2.8 Atualizações (`appimage/updates.py`, `kirigami/manager.py`)
 
 **Onde procurar** (`check_one`), nesta ordem, usando a primeira que existir:
 
@@ -458,7 +460,7 @@ que só tem um dos arquivos aberto, como um editor mostrando um arquivo do AppDi
 conta. Se houver, o Gerenciador pede para fechar; "Fechar" manda `SIGTERM` e espera até 10 s. Isso é checado antes do
 download e de novo antes da troca.
 
-**Troca** (`appimage.update`): move a cópia atual para `previous.AppImage` e a
+**Troca** (`update` em `appimage/installer.py`): move a cópia atual para `previous.AppImage` e a
 `AppDir` para `previous.AppDir`, coloca a nova no lugar e roda `_complete` de novo
 (extração, pacotes no contêiner, atalho, teste). **Qualquer falha ou cancelamento**
 devolve a cópia, a pasta, os ícones, a transação e o atalho anteriores; a instalação
@@ -469,7 +471,7 @@ que não fecha pode ser pulado.
 
 ### 2.9 Desinstalação, exclusão e reparo
 
-**Desinstalar** (`appimage.cleanup`): apaga os atalhos (e `.tmp`), `appimages/<id>/`
+**Desinstalar** (`cleanup` em `appimage/installer.py`): apaga os atalhos (e `.tmp`), `appimages/<id>/`
 e `installations/<id>/`. Se algo falhar, a transação fica `cleanup_failed` com o erro.
 Para AppImages em contêiner, `containers.uninstall_application` verifica depois se
 alguma outra transação ainda usa o contêiner (`_referenced`); se não, o Gerenciador
@@ -494,7 +496,7 @@ responde, nada é dado como quebrado.
 Retomar um contêiner conserta todos os AppImages dele de uma vez. Na lista de reparo
 também há **Excluir**, que apaga só a cópia e o atalho e deixa o contêiner como está.
 
-### 2.10 Abrir `.AppImage` com o MultiPak (`file_associations.py`)
+### 2.10 Abrir `.AppImage` com o MultiPak (`integration/file_associations.py`)
 
 Se o usuário escolher o MultiPak para AppImages, é instalado o tipo MIME
 `application/x-multipak-appimage`
@@ -523,9 +525,21 @@ AppImages voltarem a ser tratados como executáveis comuns.
   `container_id`, `appimage_packages`, `appimage_missing`, `warnings`,
   `appimage_update_source`.
 - Ver o erro de um atalho que não abre (sai no terminal):
-  `flatpak run --command=multipak-appimage io.github.goulielmos_linux.multipak -- <id>`.
+  `flatpak run --command=multipak-appimage io.github.blacksignum.multipak -- <id>`.
 - O contêiner: `podman ps --all --filter label=io.github.multipak.appimage-container=1`
   e `distrobox enter MultiPak-AppImages` (ou o nome `Cn-` que ele recebeu) para
   testar `AppDir/AppRun` à mão.
 - Atualizações: `installations/appimage-updates.json` (o que cada verificação achou)
   e o registro do Gerenciador ("Ver detalhes").
+
+## 3. Notas do código
+
+Detalhes que saíram dos comentários do código, para os cabeçalhos ficarem curtos.
+
+### `src/multipak/appimage/updates.py`
+
+Onde procurar a versão nova, nesta ordem: um link salvo para o aplicativo, a informação de
+atualização embutida no AppImage (a seção `.upd_info` da especificação do AppImage) ou a página do
+projeto nos metadados AppStream. A página do projeto só é usada depois que um arquivo publicado
+bate com a cópia instalada. As versões nunca são comparadas: há atualização quando o arquivo
+publicado é diferente do instalado.

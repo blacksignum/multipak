@@ -1,3 +1,6 @@
+// Copyright © 2026 Goulielmos (for the MultiPak Project)
+// SPDX-License-Identifier: GPL-3.0-only
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as Controls
@@ -79,7 +82,7 @@ Kirigami.Page {
     component NavItem: Controls.ItemDelegate {
         id: navItem
         required property string key
-        required property string iconName
+        property string iconName
         property int count: 0
         objectName: "managerNav_" + key
         Layout.fillWidth: true
@@ -205,7 +208,12 @@ Kirigami.Page {
                         Layout.topMargin: Kirigami.Units.smallSpacing
                         Layout.bottomMargin: Kirigami.Units.smallSpacing
                     }
-                    NavItem { key: "waydroid"; iconName: "waydroid"; text: qsTr("Waydroid integration") }
+                    NavItem {
+                        key: "waydroid"
+                        icon.source: Qt.resolvedUrl("assets/container-"
+                            + BreezeIcons.variantFor(Kirigami.Theme.alternateBackgroundColor) + ".svg")
+                        text: qsTr("MultiPak containers")
+                    }
                     NavItem {
                         key: "snaps"
                         iconName: "folder-snap-symbolic"

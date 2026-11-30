@@ -1,15 +1,19 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Exercise the native Waydroid modules with temporary files and fake Android services."""
 
+import importlib
 import os
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from types import SimpleNamespace
+from types import MethodType, SimpleNamespace
 from unittest.mock import patch
 
 PROJECT = Path(__file__).resolve().parents[2]
-VENDOR = PROJECT / "vendor/waydroid"
+VENDOR = PROJECT / "third_party/waydroid"
 
 
 def child(identifier, root):
@@ -24,14 +28,18 @@ def child(identifier, root):
         "20.0",
         1 if identifier == "androida" else 2,
         str(root / "home"),
+        data_layout=2,
     )
     context._current = instance
     import tools.config
     import tools.helpers.lxc as lxc
     import tools.services.user_manager as manager
 
+    assert "tools.services.notification_manager" in sys.modules
+    assert "tools.interfaces.INotifications" in sys.modules
+
     assert tools.config.defaults["work"] == str(instance.work)
-    assert tools.config.session_defaults["waydroid_data"] == str(instance.user_state / "data")
+    assert tools.config.session_defaults["waydroid_data"] == str(instance.data)
     instance.work.mkdir(parents=True)
     args = SimpleNamespace(work=str(instance.work))
 
@@ -56,13 +64,15 @@ def child(identifier, root):
     connection = SimpleNamespace(get_object=lambda *args: None)
     caller = SimpleNamespace(GetConnectionUnixUser=lambda _: os.getuid())
     service = SimpleNamespace(args=args)
+    service._authorize = MethodType(container.DbusContainerManager._authorize, service)
+    service._cmd = MethodType(container.DbusContainerManager._cmd, service)
     with (
         patch.object(container.dbus, "Interface", return_value=caller),
         patch.object(lxc, "status", return_value="RUNNING"),
         patch.object(
             container.subprocess,
             "run",
-            return_value=SimpleNamespace(stdout="package:org.example.demo\n"),
+            return_value=SimpleNamespace(stdout="package:org.example.demo\n", stderr=""),
         ) as query,
     ):
         assert container.DbusContainerManager.ListPackages(service, "sender", connection) == [
@@ -85,7 +95,7 @@ def child(identifier, root):
     session = {
         "xdg_data_home": str(root),
         "waydroid_user_state": str(instance.user_state),
-        "waydroid_data": str(instance.user_state / "data"),
+        "waydroid_data": str(instance.data),
     }
     platform = SimpleNamespace(
         getAppsInfo=lambda: [
@@ -97,9 +107,11 @@ def child(identifier, root):
         ]
     )
 
+    unlock_handlers = []
+
     def monitor(_args, unlocked, changed):
+        unlock_handlers.append(unlocked)
         manager.stopping = True
-        unlocked(os.getuid())
 
     with (
         patch.object(manager.IPlatform, "get_service", return_value=platform),
@@ -109,10 +121,20 @@ def child(identifier, root):
         ),
         patch.object(manager.IUserMonitor, "add_service", side_effect=monitor),
         patch("tools.config.load", return_value={"waydroid": {"auto_adb": "False"}}),
+        patch("multipak_input.ensure_helper") as install_controller,
+        patch.object(manager.GLib, "idle_add") as schedule,
     ):
         manager.start(args, session)
         args.user_manager.join(5)
         assert not args.user_manager.is_alive()
+        manager.stopping = False
+        (unlocked,) = unlock_handlers
+        unlocked(os.getuid())
+        install_controller.assert_not_called()
+        schedule.assert_called_once()
+        callback, *arguments = schedule.call_args.args
+        assert callback(*arguments) == manager.GLib.SOURCE_REMOVE
+        install_controller.assert_called_once()
     assert personal.read_text() == "personal shortcut must remain unchanged"
     desktop = apps / instance.desktop_name("org.example.demo")
     text = desktop.read_text()
@@ -124,6 +146,13 @@ if __name__ == "__main__":
     if len(sys.argv) == 3:
         child(sys.argv[1], Path(sys.argv[2]))
     else:
+        try:
+            importlib.import_module("dbus.mainloop.glib")
+            importlib.import_module("gi.repository.GLib")
+        except ImportError as error:
+            raise SystemExit(
+                "Use the system Python with Waydroid dependencies (dbus-python and PyGObject)."
+            ) from error
         with tempfile.TemporaryDirectory(prefix="multipak-runtime-check-") as directory:
             for identifier in ("androida", "androidb"):
                 subprocess.run([sys.executable, __file__, identifier, directory], check=True)

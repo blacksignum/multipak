@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Check and remove the Alpha Flatpak before opening the current interface."""
 
 import logging
@@ -7,8 +10,8 @@ from threading import Thread
 from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
 
 from multipak import host
-from multipak.appimage import migrate_legacy_launchers
-from multipak.file_associations import FileAssociations
+from multipak.appimage.installer import migrate_legacy_launchers
+from multipak.integration.file_associations import FileAssociations
 from multipak.localization import tr
 from multipak.store import Store
 

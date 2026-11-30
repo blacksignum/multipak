@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Run as root inside a container: which packages have a newer version available.
 
-Usage: package_check.py KIND [--refresh] NAME... Without --refresh nothing is
-downloaded. Prints MARK and a JSON object. Standard library only, so it runs with the
-container's own Python."""
+Usage: package_check.py KIND [--refresh] NAME... (nothing is downloaded without --refresh).
+Prints MARK and a JSON object; standard library only, for the container's own Python."""
 
 import glob
 import json

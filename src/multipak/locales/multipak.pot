@@ -174,6 +174,9 @@ msgstr ""
 msgid "Already up to date"
 msgstr ""
 
+msgid "Also delete the container's home folder"
+msgstr ""
+
 msgid "Also delete the container's home folder, including its data and settings."
 msgstr ""
 
@@ -192,19 +195,16 @@ msgstr ""
 msgid "Android (.apk, .apkm, .apks, .xapk)"
 msgstr ""
 
-msgid "Android (version not recognized by MultiPak)"
+msgid "Android (Waydroid)"
 msgstr ""
 
-msgid "Android 11: some camera apps, such as the Camera app, may not work."
+msgid "Android (version not recognized by MultiPak)"
 msgstr ""
 
 msgid "Android application settings — MultiPak"
 msgstr ""
 
 msgid "Android application uninstalled. Its data and the Android environment were preserved."
-msgstr ""
-
-msgid "Android applications record from this microphone. A change applies to the next recording."
 msgstr ""
 
 msgid "Android applications require a Wayland desktop session."
@@ -219,9 +219,6 @@ msgstr ""
 msgid "Android container updated."
 msgstr ""
 
-msgid "Android containers"
-msgstr ""
-
 msgid "Android could not copy the additional OBB data. Existing files were preserved. {0}"
 msgstr ""
 
@@ -234,7 +231,7 @@ msgstr ""
 msgid "Android did not become ready: {0}"
 msgstr ""
 
-msgid "Android did not confirm that the application was reopened."
+msgid "Android did not confirm that the application was restarted."
 msgstr ""
 
 msgid "Android did not confirm the ARM translation layer after updating."
@@ -246,13 +243,7 @@ msgstr ""
 msgid "Android did not confirm the keyboard preference."
 msgstr ""
 
-msgid "Android did not confirm the microphone."
-msgstr ""
-
 msgid "Android did not confirm the selected system version."
-msgstr ""
-
-msgid "Android did not confirm the webcam."
 msgstr ""
 
 msgid "Android environment creation was not confirmed."
@@ -270,9 +261,6 @@ msgstr ""
 msgid "Android returned an unrecognized state. Refresh to try again."
 msgstr ""
 
-msgid "Android sees only this webcam. A change applies when Android restarts."
-msgstr ""
-
 msgid "Android session stopped before it became ready: {0}"
 msgstr ""
 
@@ -280,6 +268,9 @@ msgid "Android startup diagnostics:"
 msgstr ""
 
 msgid "Android version"
+msgstr ""
+
+msgid "Android version: %1"
 msgstr ""
 
 msgid "Android — Waydroid"
@@ -333,7 +324,13 @@ msgstr ""
 msgid "Application: <b>%1</b> (%2)"
 msgstr ""
 
+msgid "Applications in %1"
+msgstr ""
+
 msgid "Applications installed directly on the system (rpm-ostree) are updated together with the system."
+msgstr ""
+
+msgid "Applications running in %1 will close. Unsaved work may be lost."
 msgstr ""
 
 msgid "Applications with a window do not run as administrator: as root they could leave files in the snap's data that only root can change."
@@ -363,13 +360,7 @@ msgstr ""
 msgid "Arguments, for example: status"
 msgstr ""
 
-msgid "Ask which app to use when a link can open in Android or on Linux"
-msgstr ""
-
 msgid "Authors"
-msgstr ""
-
-msgid "Automatic (the first webcam that works)"
 msgstr ""
 
 msgid "Automatic ARM translation setup currently supports Android 13 on x86_64."
@@ -409,12 +400,6 @@ msgid "Bundled tools"
 msgstr ""
 
 msgid "CPU: %1    RAM: %2"
-msgstr ""
-
-msgid "Camera and microphone"
-msgstr ""
-
-msgid "Camera and microphone: %1"
 msgstr ""
 
 msgid "Cancel"
@@ -585,6 +570,9 @@ msgstr ""
 msgid "Container %1 will be reused for the dependencies."
 msgstr ""
 
+msgid "Container ID: %1"
+msgstr ""
+
 msgid "Container and its home folder removed."
 msgstr ""
 
@@ -607,6 +595,9 @@ msgid "Container not found: it was deleted or renamed. Uninstalling removes only
 msgstr ""
 
 msgid "Container removed. Its home folder was preserved."
+msgstr ""
+
+msgid "Container type"
 msgstr ""
 
 msgid "Container {0} will be created for this installation."
@@ -699,9 +690,6 @@ msgstr ""
 msgid "Could not identify the Android display density."
 msgstr ""
 
-msgid "Could not identify the Android version."
-msgstr ""
-
 msgid "Could not identify the active deployment."
 msgstr ""
 
@@ -723,9 +711,6 @@ msgstr ""
 msgid "Could not load the Kirigami manager."
 msgstr ""
 
-msgid "Could not load the window."
-msgstr ""
-
 msgid "Could not locate the AppImage contents."
 msgstr ""
 
@@ -735,7 +720,7 @@ msgstr ""
 msgid "Could not move {0} to the trash: {1}"
 msgstr ""
 
-msgid "Could not open the address: {0}"
+msgid "Could not open Android."
 msgstr ""
 
 msgid "Could not open the application installer."
@@ -775,6 +760,9 @@ msgid "Could not read the Android APK: {0}"
 msgstr ""
 
 msgid "Could not read the Android package: {0}"
+msgstr ""
+
+msgid "Could not read the application's shortcuts."
 msgstr ""
 
 msgid "Could not read the content snap {0}: {1}"
@@ -837,9 +825,6 @@ msgstr ""
 msgid "Could not update file types: shared-mime-info is missing."
 msgstr ""
 
-msgid "Could not update the choice for Android app links: {0}"
-msgstr ""
-
 msgid "Could not update the old AppImage shortcuts. Try again or close this window."
 msgstr ""
 
@@ -858,12 +843,6 @@ msgstr ""
 msgid "Create"
 msgstr ""
 
-msgid "Create Android container"
-msgstr ""
-
-msgid "Create a container to keep your Android applications together."
-msgstr ""
-
 msgid "Create a custom container"
 msgstr ""
 
@@ -873,7 +852,7 @@ msgstr ""
 msgid "Create a new custom container"
 msgstr ""
 
-msgid "Create container"
+msgid "Create custom container"
 msgstr ""
 
 msgid "Create the local socket {0} for the service {1}"
@@ -898,6 +877,9 @@ msgid "Customize the installation or choose a different method."
 msgstr ""
 
 msgid "DEB metadata exceeds the permitted limit."
+msgstr ""
+
+msgid "Data folder: %1"
 msgstr ""
 
 msgid "Decline"
@@ -961,6 +943,12 @@ msgid "Distribution detection confidence: {0}.\n\n{1}"
 msgstr ""
 
 msgid "Distribution format."
+msgstr ""
+
+msgid "Distribution: %1"
+msgstr ""
+
+msgid "Distrobox container"
 msgstr ""
 
 msgid "Distrobox was not found."
@@ -1089,6 +1077,9 @@ msgstr ""
 msgid "File types"
 msgstr ""
 
+msgid "Files in this home folder will be permanently deleted."
+msgstr ""
+
 msgid "Finalizing the installation record…"
 msgstr ""
 
@@ -1140,6 +1131,9 @@ msgstr ""
 msgid "High"
 msgstr ""
 
+msgid "Home folder: %1"
+msgstr ""
+
 msgid "How to use the container"
 msgstr ""
 
@@ -1161,6 +1155,9 @@ msgstr ""
 msgid "Ignoring the content target {0}."
 msgstr ""
 
+msgid "Image: %1"
+msgstr ""
+
 msgid "Initializing the container…"
 msgstr ""
 
@@ -1170,6 +1167,9 @@ msgstr ""
 msgid "Install %1"
 msgstr ""
 
+msgid "Install Distrobox and Podman before creating a Linux container."
+msgstr ""
+
 msgid "Install Distrobox on the system to continue."
 msgstr ""
 
@@ -1177,6 +1177,9 @@ msgid "Install Waydroid on your system before preparing an Android environment."
 msgstr ""
 
 msgid "Install a variety of packages safely and easily."
+msgstr ""
+
+msgid "Install an application to create a Linux container, or create an Android container here."
 msgstr ""
 
 msgid "Install anyway"
@@ -1371,6 +1374,9 @@ msgstr ""
 msgid "Invalid application name in the AppImage."
 msgstr ""
 
+msgid "Invalid container action."
+msgstr ""
+
 msgid "Invalid container name."
 msgstr ""
 
@@ -1482,13 +1488,19 @@ msgstr ""
 msgid "Links of this kind are not opened for snaps: {0}"
 msgstr ""
 
-msgid "Linux default"
+msgid "Linux (Distrobox)"
+msgstr ""
+
+msgid "Linux distribution"
 msgstr ""
 
 msgid "List of dependencies declared by the package"
 msgstr ""
 
 msgid "Loading Android environments…"
+msgstr ""
+
+msgid "Loading containers…"
 msgstr ""
 
 msgid "Loading package information…"
@@ -1519,9 +1531,6 @@ msgid "Manager"
 msgstr ""
 
 msgid "Medium"
-msgstr ""
-
-msgid "Microphone"
 msgstr ""
 
 msgid "Missing dependencies"
@@ -1566,6 +1575,9 @@ msgstr ""
 msgid "MultiPak cannot run this service: {0}"
 msgstr ""
 
+msgid "MultiPak containers"
+msgstr ""
+
 msgid "MultiPak could not load its interface: {0}"
 msgstr ""
 
@@ -1605,7 +1617,7 @@ msgstr ""
 msgid "MultiPak uses a local repository for this XBPS file. Its signature was not verified. Install only packages from sources you trust."
 msgstr ""
 
-msgid "MultiPak uses a modified version of Waydroid 1.6.3. The changes allow several separate Android containers, each with its own images, applications and data, network and shortcuts. They also integrate Android with Linux: links, notifications, media controls, volume per app, sending files and the choice of microphone and webcam.\n\nThe Waydroid installed on the system stays separate and is still offered as an option when installing."
+msgid "MultiPak uses a modified version of Waydroid 1.6.3. The changes allow several separate Android containers, each with its own images, applications and data, network and shortcuts. The runtime preserves Waydroid's desktop notification support and integrates file transfers with Linux.\n\nThe Waydroid installed on the system stays separate and is still offered as an option when installing."
 msgstr ""
 
 msgid "MultiPak will create it again so that {0} works again."
@@ -1620,22 +1632,28 @@ msgstr ""
 msgid "MultiPak's copy of the snap and its shortcuts will be removed. The application's data in the snap folder of your home will be preserved."
 msgstr ""
 
+msgid "Name: %1"
+msgstr ""
+
 msgid "Native installation"
 msgstr ""
 
 msgid "New permissions"
 msgstr ""
 
-msgid "No Android containers yet"
+msgid "No AppImage for this computer was found at this address."
 msgstr ""
 
-msgid "No AppImage for this computer was found at this address."
+msgid "No MultiPak containers yet"
+msgstr ""
+
+msgid "No application shortcut was found."
 msgstr ""
 
 msgid "No applications are available to uninstall."
 msgstr ""
 
-msgid "No camera"
+msgid "No applications registered in this container."
 msgstr ""
 
 msgid "No compatible environment is available in the catalog."
@@ -1656,9 +1674,6 @@ msgstr ""
 msgid "No pending {0} installation was found. Check the system status before restarting."
 msgstr ""
 
-msgid "No program opens this address."
-msgstr ""
-
 msgid "No snaps were installed through MultiPak."
 msgstr ""
 
@@ -1666,6 +1681,12 @@ msgid "No supported app store was found. Install Bazaar, GNOME Software or KDE D
 msgstr ""
 
 msgid "No update source"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "Not available"
 msgstr ""
 
 msgid "Not available for %1."
@@ -1698,16 +1719,19 @@ msgstr ""
 msgid "Nothing installed by MultiPak can be updated."
 msgstr ""
 
+msgid "OK"
+msgstr ""
+
 msgid "Only files can be sent: {0} is a folder."
 msgstr ""
 
 msgid "Only files in the home folder can be opened: {0}"
 msgstr ""
 
-msgid "Only for addresses that another app or program also opens."
+msgid "Only this application will close and open again. Unsaved progress may be lost. Apply any pending changes first. The system may ask for authorization."
 msgstr ""
 
-msgid "Only this application will close and open again. Unsaved progress may be lost. Apply any pending changes first. The system may ask for authorization."
+msgid "Open"
 msgstr ""
 
 msgid "Open Android"
@@ -1717,15 +1741,6 @@ msgid "Open the MultiPak Application Manager to repair it."
 msgstr ""
 
 msgid "Open the package without --page or --screenshot; these options are for previews only."
-msgstr ""
-
-msgid "Open this address with:"
-msgstr ""
-
-msgid "Open this application's links in Android"
-msgstr ""
-
-msgid "Open with — MultiPak"
 msgstr ""
 
 msgid "Opening Android…"
@@ -1776,7 +1791,7 @@ msgstr ""
 msgid "Preferences saved."
 msgstr ""
 
-msgid "Preferences saved. Reopen the application to apply mouse input changes."
+msgid "Preferences saved. Restart the application to apply mouse input changes."
 msgstr ""
 
 msgid "Preliminary dependencies"
@@ -1902,7 +1917,13 @@ msgstr ""
 msgid "Record sound from the microphone"
 msgstr ""
 
+msgid "Recreate shortcut"
+msgstr ""
+
 msgid "Refresh"
+msgstr ""
+
+msgid "Registered applications: %1"
 msgstr ""
 
 msgid "Reload list"
@@ -1918,6 +1939,9 @@ msgid "Removal pending"
 msgstr ""
 
 msgid "Remove"
+msgstr ""
+
+msgid "Remove %1 and all applications inside it? The home folder will be preserved unless selected below."
 msgstr ""
 
 msgid "Remove %1? All applications in this environment will become unavailable. Other Android environments will be preserved."
@@ -1942,15 +1966,6 @@ msgid "Removing the Android container…"
 msgstr ""
 
 msgid "Removing the components created by this installation…"
-msgstr ""
-
-msgid "Reopen application…"
-msgstr ""
-
-msgid "Reopen this application?"
-msgstr ""
-
-msgid "Reopening the application…"
 msgstr ""
 
 msgid "Repair"
@@ -1989,7 +2004,7 @@ msgstr ""
 msgid "Resolving dependencies and installing the application…"
 msgstr ""
 
-msgid "Restart Android"
+msgid "Restart application…"
 msgstr ""
 
 msgid "Restart container"
@@ -2002,6 +2017,9 @@ msgid "Restart now"
 msgstr ""
 
 msgid "Restart required"
+msgstr ""
+
+msgid "Restart this application?"
 msgstr ""
 
 msgid "Restart to complete the installation."
@@ -2017,6 +2035,9 @@ msgid "Restart your computer to complete the uninstallation."
 msgstr ""
 
 msgid "Restarting Android…"
+msgstr ""
+
+msgid "Restarting the application…"
 msgstr ""
 
 msgid "Restoring the container name…"
@@ -2268,6 +2289,9 @@ msgstr ""
 msgid "Start at login"
 msgstr ""
 
+msgid "Start the container before recreating its shortcuts."
+msgstr ""
+
 msgid "Start the service {0} automatically on a schedule ({1})"
 msgstr ""
 
@@ -2295,6 +2319,9 @@ msgstr ""
 msgid "Starting {0}…"
 msgstr ""
 
+msgid "State: %1"
+msgstr ""
+
 msgid "Status unavailable"
 msgstr ""
 
@@ -2302,6 +2329,9 @@ msgid "Stop"
 msgstr ""
 
 msgid "Stop %1"
+msgstr ""
+
+msgid "Stop container"
 msgstr ""
 
 msgid "Stopped"
@@ -2326,6 +2356,9 @@ msgid "Suspended"
 msgstr ""
 
 msgid "System authorization requires PolicyKit (pkexec)."
+msgstr ""
+
+msgid "System image build: %1"
 msgstr ""
 
 msgid "System language"
@@ -2535,6 +2568,12 @@ msgstr ""
 msgid "The application entry point is unavailable."
 msgstr ""
 
+msgid "The application is no longer installed in this container."
+msgstr ""
+
+msgid "The application list changed. Refresh and try again."
+msgstr ""
+
 msgid "The application may not work completely."
 msgstr ""
 
@@ -2556,7 +2595,7 @@ msgstr ""
 msgid "The application was installed in the {0} environment."
 msgstr ""
 
-msgid "The application was reopened."
+msgid "The application was restarted."
 msgstr ""
 
 msgid "The application, however, was developed targeting {0}."
@@ -2808,9 +2847,6 @@ msgstr ""
 msgid "The managed copy and shortcuts for this installation were removed. The original file and your personal data were preserved."
 msgstr ""
 
-msgid "The microphones could not be listed."
-msgstr ""
-
 msgid "The name cannot start with a dot (.), hyphen (-) or underscore (_)."
 msgstr ""
 
@@ -2958,6 +2994,9 @@ msgstr ""
 msgid "The previous snap revision was restored."
 msgstr ""
 
+msgid "The selected Linux image will be downloaded if needed. The container gets its own home folder; no application package will be installed."
+msgstr ""
+
 msgid "The selected environment does not match the package format."
 msgstr ""
 
@@ -2983,6 +3022,9 @@ msgid "The server's answer is too large."
 msgstr ""
 
 msgid "The service has not written anything yet."
+msgstr ""
+
+msgid "The shared file is not accessible. Open MultiPak and select the original package again."
 msgstr ""
 
 msgid "The shortcut {0} was skipped because its desktop file is invalid."
@@ -3168,9 +3210,6 @@ msgstr ""
 msgid "This AppImage installation is unavailable."
 msgstr ""
 
-msgid "This address cannot be opened."
-msgstr ""
-
 msgid "This application accepts connections from other computers on the network (address {0}, port {1})."
 msgstr ""
 
@@ -3219,13 +3258,16 @@ msgstr ""
 msgid "This application is packaged in Snap format, used by distributions such as Ubuntu."
 msgstr ""
 
-msgid "This application requires a newer Android version (API {0})."
-msgstr ""
-
 msgid "This application requires an ARM translation layer. Reopen the package and allow its installation in the review screen."
 msgstr ""
 
+msgid "This application requires {0} or later, and MultiPak and Waydroid only support up to {1}. Therefore, it cannot be installed."
+msgstr ""
+
 msgid "This application requires {0} or later, and MultiPak can only create up to {1}. Therefore, it cannot be installed."
+msgstr ""
+
+msgid "This application requires {0} or later, and the selected container uses {1}. Choose a newer Android version."
 msgstr ""
 
 msgid "This application's container is available again."
@@ -3256,6 +3298,9 @@ msgid "This is a preview. No application was repaired."
 msgstr ""
 
 msgid "This is a preview. No associations were changed."
+msgstr ""
+
+msgid "This is a preview. No container was changed."
 msgstr ""
 
 msgid "This is a preview. No container was removed."
@@ -3450,6 +3495,9 @@ msgstr ""
 msgid "Update all of them"
 msgstr ""
 
+msgid "Update all packages in %1? This affects every application in the container."
+msgstr ""
+
 msgid "Update application"
 msgstr ""
 
@@ -3594,6 +3642,9 @@ msgstr ""
 msgid "Validating the Android system…"
 msgstr ""
 
+msgid "Vendor image build: %1"
+msgstr ""
+
 msgid "Verifying the installation…"
 msgstr ""
 
@@ -3610,6 +3661,9 @@ msgid "Version not provided"
 msgstr ""
 
 msgid "Version: {0} · {1}"
+msgstr ""
+
+msgid "View applications"
 msgstr ""
 
 msgid "View license"
@@ -3669,9 +3723,6 @@ msgstr ""
 msgid "Waydroid did not confirm the application change."
 msgstr ""
 
-msgid "Waydroid integration"
-msgstr ""
-
 msgid "Waydroid is not installed on this system."
 msgstr ""
 
@@ -3684,9 +3735,6 @@ msgstr ""
 msgid "Waydroid was installed using rpm-ostree. Restart your computer, then create the Android container again."
 msgstr ""
 
-msgid "Webcam"
-msgstr ""
-
 msgid "Welcome"
 msgstr ""
 
@@ -3694,6 +3742,9 @@ msgid "Welcome to the MultiPak Installation Wizard"
 msgstr ""
 
 msgid "With updates"
+msgstr ""
+
+msgid "Working on the container…"
 msgstr ""
 
 msgid "Write to {0}"
@@ -3831,9 +3882,6 @@ msgstr ""
 msgid "{0:.1f} MB downloaded"
 msgstr ""
 
-msgid "{0} (disconnected)"
-msgstr ""
-
 msgid "{0} ({1})"
 msgstr ""
 
@@ -3892,9 +3940,6 @@ msgid "{0} was updated."
 msgstr ""
 
 msgid "{0} will be installed the next time you start your computer."
-msgstr ""
-
-msgid "{0} — does not work in this Android (it needs {1})"
 msgstr ""
 
 msgid "{0} — {1}%\n{2} MB of {3} MB · {4} {5}"

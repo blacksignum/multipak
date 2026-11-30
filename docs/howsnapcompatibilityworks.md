@@ -139,24 +139,24 @@ Code paths are relative to `src/multipak`.
 
 | Module | Role |
 | --- | --- |
-| `snap_store.py` | the Snap Store's public, anonymous API; download checked against SHA3-384 |
-| `snap_yaml.py`, `snap_meta.py` | strict reading of `meta/snap.yaml` and the refusal rules |
-| `snap.py` | installation, hooks, launching apps and services, uninstallation |
-| `snap_sandbox.py` | builds the bubblewrap arguments (the "view" snapd would give) |
-| `snap_ctl.py` | `snapctl` without snapd: a shell client inside the bubble + a server in MultiPak |
-| `snap_daemons.py` | services as transient `systemd --user` units |
-| `snap_timer.py` | converts snapd timers into systemd calendar events |
-| `snap_refresh.py`, `snap_updates.py`, `snap_runtime_updates.py` | updating and rollback |
-| `snap_components.py` | optional components (snapd 2.67+) |
-| `snap_dialog.py`, `snap_open.py` | `zenity` and `xdg-open` handled on the user's desktop |
-| `snap_launcher.py` | the `multipak-snap` command (apps, services, `--set`, `--admin`) |
+| `snap/store.py` | the Snap Store's public, anonymous API; download checked against SHA3-384 |
+| `snap/yaml.py`, `snap/meta.py` | strict reading of `meta/snap.yaml` and the refusal rules |
+| `snap/backend.py` | installation, hooks, launching apps and services, uninstallation |
+| `snap/sandbox.py` | builds the bubblewrap arguments (the "view" snapd would give) |
+| `snap/ctl.py` | `snapctl` without snapd: a shell client inside the bubble + a server in MultiPak |
+| `snap/daemons.py` | services as transient `systemd --user` units |
+| `snap/timer.py` | converts snapd timers into systemd calendar events |
+| `snap/refresh.py`, `snap/updates.py`, `snap/runtime_updates.py` | updating and rollback |
+| `snap/components.py` | optional components (snapd 2.67+) |
+| `snap/dialog.py`, `snap/open.py` | `zenity` and `xdg-open` handled on the user's desktop |
+| `snap/launcher.py` | the `multipak-snap` command (apps, services, `--set`, `--admin`) |
 
 ### 2.2 Installation
 
 1. **Download** (`snap_store`): MultiPak uses the Snap Store's public API, with no
    account or login. The downloaded revision is checked against the SHA3-384 the store
    publishes for it before it is used.
-2. **Reading and refusal** (`snap_meta.refusal`): the snap is refused if it is a system
+2. **Reading and refusal** (`refusal` in `snap/meta.py`): the snap is refused if it is a system
    snap (`kernel`, `gadget`…), built for another architecture, if it asks for **system
    interfaces** (`network-control`, `snapd-control`…), unknown system users, system
    files that snapd itself would not accept, or if it only has services MultiPak cannot
@@ -190,7 +190,7 @@ Folders of an installed snap:
 /tmp/multipak-private-tmp-<uid>/<id>/tmp   the snap's /tmp
 ```
 
-### 2.3 The bubble (`snap_sandbox.build`)
+### 2.3 The bubble (`build` in `snap/sandbox.py`)
 
 For **strict** and **devmode** snaps, bubblewrap starts with `--tmpfs /` and mounts:
 
@@ -244,7 +244,7 @@ expanded in order.
   `/root/snap/<name>/<rev>`, `USER=root`). It refuses classic snaps (without confinement
   there is no "root only in there") and services.
 
-### 2.5 `snapctl` without snapd (`snap_ctl.py`)
+### 2.5 `snapctl` without snapd (`snap/ctl.py`)
 
 Inside the bubble, `snapctl` is a POSIX script (the base may have nothing more than a
 shell and coreutils). It writes the request to a shared folder
@@ -255,7 +255,7 @@ until it finishes, as in snapd), `is-connected`, `user-open` (newer bases' `xdg-
 opens on the desktop), and so on. When there is no equivalent, the answer says so
 clearly.
 
-The answers come from a `snap_ctl.Server` (a *thread*) inside the MultiPak process that
+The answers come from `Server` in `snap/ctl.py` (a *thread*) inside the MultiPak process that
 opened that bubble, for as long as the bubble exists, and each bubble has its own
 channel (`snaps/<id>/channels/<channel>`):
 
@@ -266,7 +266,7 @@ channel (`snaps/<id>/channels/<channel>`):
 | `--set` hook | `multipak-snap --set` |
 | install, refresh or remove hook | the wizard or the Manager performing the operation |
 
-### 2.6 Services (`snap_daemons.py`, `snap.run_service`)
+### 2.6 Services (`snap/daemons.py`, `run_service` in `snap/backend.py`)
 
 - Each service becomes a **transient unit** of `systemd --user`
   (`multipak-snap-<id>-<service>.service`, created with `systemd-run`), which runs
@@ -311,7 +311,7 @@ channel (`snaps/<id>/channels/<channel>`):
   without these checks it could take a desktop service's name away from it.
 - Command line: `multipak-snap --services list|start|stop|restart <id> [service…]`.
 
-### 2.7 Updating and rollback (`snap_refresh.py`)
+### 2.7 Updating and rollback (`snap/refresh.py`)
 
 1. Downloads and extracts the new revision into a staging directory (`.refresh`), along
    with new bases and content, **while the services keep running**.
@@ -358,7 +358,7 @@ red, with a warning icon) and the **Decline** and **Approve** buttons. Closing t
 window counts as Decline. In the list, a port open to the network reads "Accept
 connections from other computers on the network (port 8080)". Such ports also appear
 when installing a new snap, as a whole sentence ("This application accepts connections
-from other computers on the network (port 8080).", `snap_meta.network_warning`): as a
+from other computers on the network (port 8080).", `snap/meta.network_warning`): as a
 warning above the folded alerts on the review page (`Welcome.snapNetworkWarning`), and
 among the warnings kept with the installed snap (`limitations`).
 
@@ -390,5 +390,5 @@ garbage-collects bases left unused.
   button, under **Manager → Snap services**).
 - State: `multipak-snap --services list <id>`.
 - To run a service in the foreground and see the error: `flatpak run
-  --command=multipak-snap io.github.goulielmos_linux.multipak -- --service <id>
+  --command=multipak-snap io.github.blacksignum.multipak -- --service <id>
   <service>`.

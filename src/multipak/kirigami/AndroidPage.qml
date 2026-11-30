@@ -1,3 +1,6 @@
+// Copyright © 2026 Goulielmos (for the MultiPak Project)
+// SPDX-License-Identifier: GPL-3.0-only
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as Controls
@@ -45,12 +48,9 @@ Kirigami.ScrollablePage {
             Layout.fillWidth: true
             contentItem: RowLayout {
                 spacing: Kirigami.Units.largeSpacing
-                Kirigami.Icon {
-                    source: Qt.resolvedUrl("assets/container.svg")
-                    Layout.preferredWidth: Kirigami.Units.iconSizes.large
-                    Layout.preferredHeight: Kirigami.Units.iconSizes.large
+                ContainerIcon {
+                    backend: "waydroid"
                     Layout.alignment: Qt.AlignTop
-                    Accessible.ignored: true
                 }
                 ColumnLayout {
                     spacing: Kirigami.Units.smallSpacing

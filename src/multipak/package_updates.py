@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Whether the applications installed in containers have newer versions.
 
 The container's own package manager answers, through package_check.py. Updating still
@@ -11,8 +14,9 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+from multipak.containers.environments import copy_into
+
 from . import host
-from .environments import copy_into
 from .models import valid_environment_name
 from .package_check import MARK
 

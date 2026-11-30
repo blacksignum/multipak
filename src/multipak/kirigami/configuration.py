@@ -1,12 +1,16 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Draft container settings and the confirmed selection sent to the engine."""
 
 from dataclasses import dataclass
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
-from multipak.catalog import release_tag
-from multipak.environment_choices import (
+from multipak.containers.catalog import release_tag
+from multipak.containers.environment_choices import (
     container_base,
+    custom_name_error,
     default_environment,
     free_container_name,
 )
@@ -14,8 +18,6 @@ from multipak.localization import mark, tr
 from multipak.models import (
     Environment,
     ExistingEnvironment,
-    reserved_environment_name,
-    valid_environment_name,
 )
 
 
@@ -224,28 +226,7 @@ class Configuration(QObject):
         if self.environment is None:
             return tr("No container base is available.")
         if self._mode == "custom":
-            name = self._name.strip()
-            if not name:
-                return tr("Enter a name for the new container.")
-            if len(name) > 63:
-                return tr("The name exceeds the 63-character limit.")
-            if not all(
-                character.isascii() and (character.isalnum() or character in "._-")
-                for character in name
-            ):
-                return tr(
-                    "The name contains unsupported characters. Use unaccented letters, "
-                    "numbers, dots (.), hyphens (-) or underscores (_)."
-                )
-            if not valid_environment_name(name):
-                return tr("The name cannot start with a dot (.), hyphen (-) or underscore (_).")
-            if any(item.name == name for item in self.existing):
-                return tr("A container with that name already exists. Choose another name.")
-            if reserved_environment_name(name):
-                return tr(
-                    "Choose a custom name. This name and the MultiPak prefixes are reserved "
-                    "for containers managed by the application."
-                )
+            return custom_name_error(self._name, (item.name for item in self.existing))
         if self._mode == "existing" and self.existingIndex < 0:
             return tr("Select a compatible container.")
         return ""

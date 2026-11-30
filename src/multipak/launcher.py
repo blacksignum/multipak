@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Launch the MultiPak installer and manager with system Qt."""
 
 import os
@@ -23,6 +26,15 @@ def _launch(arguments):
 
 def main():
     _launch(sys.argv[1:])
+
+
+def desktop_main():
+    """One Flatpak desktop identity handles file activation and the manager."""
+    arguments = sys.argv[1:]
+    if arguments and not arguments[0].startswith("-"):
+        _launch(arguments)
+    else:
+        _launch(["--manager", *arguments])
 
 
 def manager_main():

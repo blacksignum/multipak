@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Serializable installation and environment models."""
 
 import re
@@ -114,8 +117,6 @@ class Package:
     android_expansions: tuple[AndroidPart, ...] = ()
     android_variants: tuple[dict, ...] = ()
     android_min_sdk: int = 1
-    # URI schemes the app opens from links, such as "myapp" (VIEW + BROWSABLE).
-    android_schemes: tuple[str, ...] = ()
     android_parts: tuple[AndroidPart, ...] = ()
     # snap_meta.SnapInfo for snaps; None otherwise.
     snap: object = None
@@ -414,12 +415,9 @@ def void_variant(images) -> str:
     return "rolling"
 
 
-# Solus publishes no container image of its own. This unofficial one is built in public
-# GitLab CI (gitlab.com/silkeh/docker-solus) from the official Polaris repository with only
-# the system.base component: about 800 MB on disk, against 3.3 GB for the official solbuild
-# build image. It skips the packages' configuration scripts, so MultiPak completes it in a
-# local image (solus_image.py). Distrobox does not know eopkg; MultiPak's pre-init hook
-# adds what it needs (assets/solus-setup.sh).
+# Solus publishes no container image of its own: this unofficial one is built in public CI
+# from the official repository, and MultiPak completes it locally (solus_image.py).
+# Details: docs/howsoluscompatibilityworks.pt-BR.md, "Notas do código".
 SOLUS_BASE_IMAGE = "docker.io/silkeh/solus:base"
 SOLUS_REPOSITORY = "localhost/multipak-solus"
 SOLUS_ENVIRONMENT = Environment(

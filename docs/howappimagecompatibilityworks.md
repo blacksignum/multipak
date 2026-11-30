@@ -143,18 +143,18 @@ Code paths are relative to `src/multipak`.
 
 | Module | Role |
 | --- | --- |
-| `appimage.py` | format reader (ELF + SquashFS/ISO), installation, shortcut, update with rollback, launching, cleanup |
-| `appimage_dependencies.py` | static dependency analysis (ELF `DT_NEEDED`, glibc version, Python imports) and the system probe |
-| `appimage_container.py` | shared Fedora container, installation with DNF and PyPI, isolated test, repair |
-| `appimage_updates.py` | update sources, API queries, cache, verified download, detection of copies in use |
-| `appimage_launcher.py` | the `multipak-appimage` command called by the shortcuts; reports failures in a notification |
-| `file_associations.py` + `assets/multipak-appimage.xml` | MIME type for opening `.AppImage` files with MultiPak |
+| `appimage/installer.py` | format reader (ELF + SquashFS/ISO), installation, shortcut, update with rollback, launching, cleanup |
+| `appimage/dependencies.py` | static dependency analysis (ELF `DT_NEEDED`, glibc version, Python imports) and the system probe |
+| `appimage/container.py` | shared Fedora container, installation with DNF and PyPI, isolated test, repair |
+| `appimage/updates.py` | update sources, API queries, cache, verified download, detection of copies in use |
+| `appimage/launcher.py` | the `multipak-appimage` command called by the shortcuts; reports failures in a notification |
+| `integration/file_associations.py` + `assets/multipak-appimage.xml` | MIME type for opening `.AppImage` files with MultiPak |
 | `kirigami/live.py` | inspection before installing (`inspect_installation`, `appimage_dependencies`, `appimage_environment`) |
 | `kirigami/main.py` | the wizard's choices (`appimage_options`: container yes/no, test yes/no) |
 | `kirigami/manager.py` | AppImage updates, repair and deletion in the Manager |
-| `containers.py` | shared container rules: who still uses it, verified removal |
+| `containers/manager.py` | container references and verified removal |
 
-### 2.2 Reading the file without running it (`appimage.py`)
+### 2.2 Reading the file without running it (`appimage/installer.py`)
 
 - **`elf_info`** reads the ELF header and requires the `AI\x01` or `AI\x02` signature at
   byte 8 (types 1 and 2 of the specification). The ELF architecture (`e_machine`:
@@ -228,7 +228,7 @@ cases where the Fedora package has a different name (`yaml` → `python3-pyyaml`
 `python3-gobject`, `PIL` → `python3-pillow`, `_tkinter` → `python3-tkinter`…). A glibc
 that is too new is flagged, but there is no package to install for it.
 
-### 2.4 Installation (`appimage.install` → `_complete`)
+### 2.4 Installation (`appimage/installer.py`, `install` → `_complete`)
 
 In the wizard (`AppImagePage.qml`), if `report.required` is not empty, two `MethodCard`s
 appear: "Install the application and its dependencies (recommended)" and "Install only
@@ -268,10 +268,12 @@ A failure records the error in the transaction (`record_install_failure`). **Try
 **The shortcut** (`_desktop`) is the AppImage's own `.desktop` file, rewritten as
 `~/.local/share/applications/multipak-<id>-appimage.desktop`:
 
-- `Exec` now calls `flatpak run --command=multipak-appimage
-  io.github.goulielmos_linux.multipak -- <id> …` (outside the Flatpak:
-  `python3 appimage_launcher.py <id> …`);
-- an `env VAR=value` prefix in the original `Exec` becomes `--setenv VAR=value`;
+- In the Flatpak, `Exec` calls `flatpak run --command=multipak-appimage
+  io.github.blacksignum.multipak -- <id> …`. A native install uses the installed
+  `multipak-appimage` entry point or calls the launcher at its absolute path with
+  system Python.
+- An `env VAR=value` prefix in the original `Exec` becomes `--setenv VAR=value`
+  in the Flatpak. Native shortcuts keep the `env` prefix.
 - `%f %F %u %U` are kept, `%i` becomes `--icon <icon>`, `%c` becomes the name, `%k` is
   dropped, and other arguments are kept with correct quoting;
 - `[Desktop Action …]` sections are preserved; other sections are removed;
@@ -279,8 +281,9 @@ A failure records the error in the transaction (`record_install_failure`). **Try
   `Hidden=false`, `NoDisplay=false`, `X-MultiPak-Method=appimage`;
 - `Icon` points to `appimages/<id>/icon.svg|png` (or `application-x-executable`).
 
-`migrate_legacy_launchers` fixes old shortcuts that called the Alpha version's ID
-(`io.github.multipak.manager`).
+`migrate_legacy_launchers` updates shortcuts that use a previous Flatpak ID,
+including `io.github.goulielmos_linux.multipak` from 1.0.3 and
+`io.github.multipak.manager` from earlier versions.
 
 ### 2.5 Where the files live
 
@@ -304,7 +307,7 @@ The data the application writes (`~/.config/…`, `~/.local/share/…`) stays in
 home folder, as with any AppImage, also in container mode (the container has no home
 folder of its own).
 
-### 2.6 Launching (`appimage.launch`, `appimage_launcher.py`)
+### 2.6 Launching (`launch` in `appimage/installer.py`, `appimage/launcher.py`)
 
 The shortcut runs `multipak-appimage <id> [args]`, which finds the transaction (it must
 be `installed`) and checks that `application.AppImage` is a regular file. Then,
@@ -339,7 +342,7 @@ launcher error goes to `stderr` and to a **notification** (the
 `gdbus`/`notify-send` as a fallback), because a shortcut has no window to show errors
 in.
 
-### 2.7 The AppImage container (`appimage_container.py`)
+### 2.7 The AppImage container (`appimage/container.py`)
 
 **Creating and reusing it (`ensure_container`):**
 
@@ -407,7 +410,7 @@ in.
   container and image are removed even if the installation is cancelled
   (`_cleanup_runner`).
 
-### 2.8 Updates (`appimage_updates.py`, `kirigami/manager.py`)
+### 2.8 Updates (`appimage/updates.py`, `kirigami/manager.py`)
 
 **Where to look** (`check_one`), in this order, using the first one available:
 
@@ -458,7 +461,7 @@ only has one of its files open, such as an editor showing a file of the AppDir, 
 counted. If there are any, the Manager asks you to close it; "Close" sends `SIGTERM` and waits up to 10 s. This is
 checked before the download and again before the switch.
 
-**Switch** (`appimage.update`): moves the current copy to `previous.AppImage` and
+**Switch** (`update` in `appimage/installer.py`): moves the current copy to `previous.AppImage` and
 `AppDir` to `previous.AppDir`, puts the new one in place and runs `_complete` again
 (extraction, container packages, shortcut, test). **Any failure or cancellation**
 restores the previous copy, folder, icons, transaction and shortcut; a cancelled update
@@ -469,7 +472,7 @@ that does not close can be skipped.
 
 ### 2.9 Uninstalling, deleting and repairing
 
-**Uninstall** (`appimage.cleanup`): deletes the shortcuts (and `.tmp` files),
+**Uninstall** (`cleanup` in `appimage/installer.py`): deletes the shortcuts (and `.tmp` files),
 `appimages/<id>/` and `installations/<id>/`. If something fails, the transaction becomes
 `cleanup_failed` with the error. For AppImages in the container,
 `containers.uninstall_application` then checks whether any other transaction still uses
@@ -496,7 +499,7 @@ Taking a container back repairs all of its AppImages at once. The repair list al
 **Delete**, which removes only the copy and the shortcut and leaves the container as it
 is.
 
-### 2.10 Opening `.AppImage` files with MultiPak (`file_associations.py`)
+### 2.10 Opening `.AppImage` files with MultiPak (`integration/file_associations.py`)
 
 If the user chooses MultiPak for AppImages, the `application/x-multipak-appimage` MIME
 type is installed (`~/.local/share/mime/packages/io.github.multipak.appimage.xml`): the
@@ -524,7 +527,7 @@ globally, MultiPak writes a local type that declares it a subclass of
   `container_id`, `appimage_packages`, `appimage_missing`, `warnings`,
   `appimage_update_source`.
 - To see why a shortcut does not open (the error is printed in the terminal):
-  `flatpak run --command=multipak-appimage io.github.goulielmos_linux.multipak -- <id>`.
+  `flatpak run --command=multipak-appimage io.github.blacksignum.multipak -- <id>`.
 - The container: `podman ps --all --filter
   label=io.github.multipak.appimage-container=1` and `distrobox enter
   MultiPak-AppImages` (or the `Cn-` name it got) to try `AppDir/AppRun` by hand.

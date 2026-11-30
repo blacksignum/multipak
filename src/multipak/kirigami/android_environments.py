@@ -1,10 +1,13 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Qt controller for the owned Android environment list."""
 
 from PySide6.QtCore import Property, QLocale, QObject, QUrl, Signal, Slot
 
-from multipak import android_instances as environments
-from multipak import android_link_choice, android_stats
-from multipak.distrobox_setup import (
+from multipak.android import instances as environments
+from multipak.android import stats as android_stats
+from multipak.containers.distrobox_setup import (
     DistroboxRequirement,
     WaydroidMissing,
     host_requirement,
@@ -18,9 +21,8 @@ from multipak.worker import Worker
 class AndroidEnvironments(QObject):
     changed = Signal()
     statsChanged = Signal()
+    detailsChanged = Signal()
     sendChanged = Signal()
-    microphoneChanged = Signal()
-    cameraChanged = Signal()
 
     def __init__(self, store, parent=None, *, worker_factory=Worker, preview=False):
         super().__init__(parent)
@@ -29,6 +31,7 @@ class AndroidEnvironments(QObject):
         self.worker_factory = worker_factory
         self.worker = None
         self._rows = []
+        self._details = {}
         self._selected = -1
         self._status = ""
         self._error = False
@@ -45,17 +48,24 @@ class AndroidEnvironments(QObject):
         self._send = {"text": "", "progress": -1.0, "error": "", "done": False}
         self._send_worker = None
         self._send_outcome = None
-        self._ask_links = None
-        self._microphone = {}
-        self._microphone_error = ""
-        self._microphone_worker = None
-        self._microphone_outcome = None
-        self._camera = {}
-        self._camera_error = ""
-        self._camera_worker = None
-        self._camera_outcome = None
         # What MultiPak can do when the system's Waydroid is missing or too old.
         self._waydroid_setup = {}
+
+    @Property("QVariantMap", notify=detailsChanged)
+    def details(self):
+        return self._details
+
+    @Slot(str)
+    def showDetails(self, identifier):
+        if self.busy:
+            return
+        entry = next((dict(row) for row in self._rows if row["id"] == identifier), None)
+        if entry is None:
+            return
+        self._details = entry
+        self.detailsChanged.emit()
+        if not self.preview:
+            self._run(lambda engine: environments.details(engine.runner, entry), "details")
 
     @Property("QVariantMap", notify=statsChanged)
     def stats(self):
@@ -228,32 +238,6 @@ class AndroidEnvironments(QObject):
 
         self._run(operation, "refresh")
 
-    @Property(bool, notify=changed)
-    def askLinks(self):
-        if self._ask_links is None:
-            try:
-                self._ask_links = not self.preview and android_link_choice.asking()
-            except Exception:
-                self._ask_links = False
-        return self._ask_links
-
-    @Slot(bool)
-    def setAskLinks(self, enabled):
-        if self.preview or self.busy:
-            self.changed.emit()  # Puts the box back.
-            return
-
-        def operation(engine):
-            try:
-                android_link_choice.refresh(bool(enabled))
-            except Exception:
-                self._ask_links = None  # Read the saved choice again.
-                raise
-            return environments.discover_with_status(engine.runner)
-
-        self._ask_links = bool(enabled)
-        self._run(operation, "refresh")
-
     @Property("QVariantMap", notify=sendChanged)
     def sending(self):
         """text, progress (0 to 1, or -1 while unknown), error and done, for the send window."""
@@ -312,134 +296,6 @@ class AndroidEnvironments(QObject):
         self._send["text"] = tr("Done") if self._send["done"] else self._send["text"]
         self._send["error"] = "" if ok else str(message)
         self.sendChanged.emit()
-
-    @Property("QVariantList", notify=microphoneChanged)
-    def microphones(self):
-        return self._microphone.get("options", [])
-
-    @Property(int, notify=microphoneChanged)
-    def microphoneIndex(self):
-        return self._microphone.get("index", -1)
-
-    @Property(bool, notify=microphoneChanged)
-    def microphoneBusy(self):
-        return self._microphone_worker is not None
-
-    @Property(str, notify=microphoneChanged)
-    def microphoneError(self):
-        return self._microphone_error
-
-    @Slot(str)
-    def loadMicrophone(self, identifier):
-        self._microphone = {}
-        self._choose_microphone(identifier)
-
-    @Slot(str, str)
-    def setMicrophone(self, identifier, name):
-        self._choose_microphone(identifier, name)
-
-    def _choose_microphone(self, identifier, *choice):
-        if self.preview or self._microphone_worker is not None:
-            return
-        self._microphone_error = ""
-        self._microphone_outcome = None
-        worker = self.worker_factory(
-            self.store,
-            lambda engine: environments.microphone(engine.runner, identifier, *choice),
-            self,
-        )
-        self._microphone_worker = worker
-        worker.succeeded.connect(self._microphone_ready)
-        worker.failed.connect(self._microphone_failed)
-        worker.finished.connect(self._microphone_finished)
-        self.microphoneChanged.emit()
-        worker.start()
-
-    @Slot(object)
-    def _microphone_ready(self, value):
-        self._microphone_outcome = (True, value)
-
-    @Slot(str, object)
-    def _microphone_failed(self, message, _tx):
-        self._microphone_outcome = (False, message)
-
-    @Slot()
-    def _microphone_finished(self):
-        worker, self._microphone_worker = self._microphone_worker, None
-        worker.deleteLater()
-        ok, value = self._microphone_outcome or (False, tr("The operation was not completed."))
-        if ok:
-            self._microphone = value
-            if not value["listed"]:
-                self._microphone_error = tr("The microphones could not be listed.")
-        else:
-            self._microphone_error = str(value)
-        self.microphoneChanged.emit()
-
-    @Property("QVariantList", notify=cameraChanged)
-    def cameras(self):
-        return self._camera.get("options", [])
-
-    @Property(int, notify=cameraChanged)
-    def cameraIndex(self):
-        return self._camera.get("index", -1)
-
-    @Property(str, notify=cameraChanged)
-    def cameraNote(self):
-        return self._camera.get("note", "")
-
-    @Property(bool, notify=cameraChanged)
-    def cameraBusy(self):
-        return self._camera_worker is not None
-
-    @Property(str, notify=cameraChanged)
-    def cameraError(self):
-        return self._camera_error
-
-    @Slot(str)
-    def loadCamera(self, identifier):
-        self._camera = {}
-        self._choose_camera(identifier)
-
-    @Slot(str, str)
-    def setCamera(self, identifier, name):
-        self._choose_camera(identifier, name)
-
-    def _choose_camera(self, identifier, *choice):
-        if self.preview or self._camera_worker is not None:
-            return
-        self._camera_error = ""
-        self._camera_outcome = None
-        worker = self.worker_factory(
-            self.store,
-            lambda engine: environments.camera(engine.runner, identifier, *choice),
-            self,
-        )
-        self._camera_worker = worker
-        worker.succeeded.connect(self._camera_ready)
-        worker.failed.connect(self._camera_failed)
-        worker.finished.connect(self._camera_finished)
-        self.cameraChanged.emit()
-        worker.start()
-
-    @Slot(object)
-    def _camera_ready(self, value):
-        self._camera_outcome = (True, value)
-
-    @Slot(str, object)
-    def _camera_failed(self, message, _tx):
-        self._camera_outcome = (False, message)
-
-    @Slot()
-    def _camera_finished(self):
-        worker, self._camera_worker = self._camera_worker, None
-        worker.deleteLater()
-        ok, value = self._camera_outcome or (False, tr("The operation was not completed."))
-        if ok:
-            self._camera = value
-        else:
-            self._camera_error = str(value)
-        self.cameraChanged.emit()
 
     @Slot()
     def refresh(self):
@@ -557,6 +413,7 @@ class AndroidEnvironments(QObject):
         self._progress = -1
         self._status = {
             "refresh": tr("Loading Android environments…"),
+            "details": tr("Loading containers…"),
             "create": tr("Creating the Android container…"),
             "start": tr("Starting the Android container…"),
             "stop": tr("Stopping the Android container…"),
@@ -620,6 +477,10 @@ class AndroidEnvironments(QObject):
             self._status = ""
         elif ok and self._operation == "reboot":
             self._status = ""
+        elif ok and self._operation == "details":
+            self._details = value
+            self._status = ""
+            self.detailsChanged.emit()
         elif ok:
             self._rows = value["rows"] if self._operation == "upgrade" else value
             self._selected = -1

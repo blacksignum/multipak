@@ -72,13 +72,13 @@ Caminhos de código são relativos a `src/multipak`.
 
 | Módulo | Papel |
 | --- | --- |
-| `pisi.py` | leitor de `metadata.xml` (Pisi Linux e Solus; recusa DOCTYPE, delta e formato ≠ 1.2) |
+| `packages/pisi.py` | leitor de `metadata.xml` (Pisi Linux e Solus; recusa DOCTYPE, delta e formato ≠ 1.2) |
 | `metadata.py` | ZIP (`PK\x03\x04`) → `pisi.read_info` → tipo `pisi` |
 | `models.py` (`PISI_ENVIRONMENT`, `ROLLING_FAMILIES`) | `pisilinux-rolling`, `MultiPak-Pisi-Linux` |
 | `engine.py` (`pisi_setup_hook`, `PISI_INSTALL`, `_install_pisi`) | hook e instalação |
 | `assets/pisi-setup.sh` | pre-init hook e `--upgrade` |
-| `guest.py` (`pisi_entry`, `pisi_files`, `pisi_dependents`, `pisi_bus`) | estado, arquivos, D-Bus, remoção |
-| `container_progress.py` | linhas "Downloading/Installing N / M" → porcentagem |
+| `integration/guest.py` (`pisi_entry`, `pisi_files`, `pisi_dependents`, `pisi_bus`) | estado, arquivos, D-Bus, remoção |
+| `containers/progress.py` | linhas "Downloading/Installing N / M" → porcentagem |
 | `updates.py` (`SCRIPTS["pisilinux"]`) | atualização |
 | `assets/multipak-pisi.xml` | MIME `application/x-pisi-package` (`*.pisi`) |
 
@@ -86,7 +86,7 @@ Caminhos de código são relativos a `src/multipak`.
 
 Pacotes do Pisi Linux são ZIP, como os aplicativos Android. Um ZIP com extensão `.apk`
 segue para o Android; os outros vão para `pisi.read_info`. *Distribution* "Pisi Linux" →
-`pisi`; "Solus" → `eopkg`. Dica `pisilinux-rolling`, confiança **Alta**.
+`pisi`; "Solus" → `eopkg`. Dica `pisilinux-rolling`, confiança **Forte**.
 `ROLLING_FAMILIES` faz o contêiner aceitar qualquer `VERSION_ID` (o os-release diz
 `ID=pisilinux`, `VERSION_ID=2.4.4`, que muda a cada atualização).
 
@@ -116,7 +116,7 @@ Roda antes da checagem de gerenciador do Distrobox (que sairia com 127):
 3. `pisi install --no-color --yes-all --ignore-safety <arquivo>` (`PISI_INSTALL`). O
    pisi aceita o arquivo renomeado.
 
-### 2.5 No contêiner (`guest.py`)
+### 2.5 No contêiner (`integration/guest.py`)
 
 Banco `/var/lib/pisi/package/<nome>-<versão>/` (`metadata.xml`, `files.xml`).
 `pisi_dependents` lê as `RuntimeDependencies` dos instalados; com dependentes, recusa;

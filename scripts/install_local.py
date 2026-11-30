@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Install in a private venv, without layering packages or invoking a shell."""
 
 import os
@@ -15,13 +18,17 @@ def main() -> None:
     data = Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share")))
     runtime = data / "multipak-runtime"
     command = runtime / "bin/multipak-installer"
-    multipak_command = runtime / "bin/multipak-installer"
-    multipak_launcher = Path.home() / ".local/bin/multipak-installer"
-    manager_launcher = Path.home() / ".local/bin/multipak-manager"
-    manager_command = runtime / "bin/multipak-manager"
-    launchers = (
-        (multipak_launcher, multipak_command),
-        (manager_launcher, manager_command),
+    bin_dir = Path.home() / ".local/bin"
+    launchers = tuple(
+        (bin_dir / name, runtime / "bin" / name)
+        for name in (
+            "multipak-installer",
+            "multipak-manager",
+            "multipak-android-settings",
+            "multipak-android",
+            "multipak-appimage",
+            "multipak-snap",
+        )
     )
     for path, target in launchers:
         if path.exists() or path.is_symlink():
@@ -48,7 +55,7 @@ def main() -> None:
             "Application installation did not complete. See the error above. "
             "File associations were not changed during this attempt."
         ) from exc
-    multipak_launcher.parent.mkdir(parents=True, exist_ok=True)
+    bin_dir.mkdir(parents=True, exist_ok=True)
     for path, target in launchers:
         if not path.is_symlink():
             path.symlink_to(target)
@@ -70,13 +77,16 @@ def main() -> None:
     if kde_cache := shutil.which("kbuildsycoca6"):
         subprocess.run([kde_cache, "--noincremental"], check=True)
     subprocess.run(
-        [str(runtime / "bin/python"), "-m", "multipak.integration"],
+        [str(runtime / "bin/python"), "-m", "multipak.integration.defaults"],
         check=True,
     )
-    subprocess.run([str(runtime / "bin/python"), "-m", "multipak.android_menu"], check=True)
+    subprocess.run([str(runtime / "bin/python"), "-m", "multipak.android.menu"], check=True)
     if kde_cache := shutil.which("kbuildsycoca6"):
         subprocess.run([kde_cache, "--noincremental"], check=True)
-    print("Installation completed. Open an RPM, DEB, Arch, AppImage or Android APK to begin.")
+    print(
+        "Installation completed. Open a supported package file or run "
+        "MultiPak Application Manager to begin."
+    )
 
 
 if __name__ == "__main__":

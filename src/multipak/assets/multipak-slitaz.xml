@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright © 2026 Goulielmos (for the MultiPak Project) -->
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="application/x-tazpkg">
     <comment>SliTaz package</comment>

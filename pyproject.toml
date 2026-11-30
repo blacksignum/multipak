@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 [build-system]
 requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
@@ -17,17 +20,25 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.9", "build>=1"]
+dev = ["pytest>=8", "ruff>=0.9", "build>=1", "PyYAML>=6,<7", "coverage>=7"]
 
 [project.scripts]
 multipak-installer = "multipak.launcher:main"
 multipak-manager = "multipak.launcher:manager_main"
+multipak-android = "multipak.android.launcher:main"
 multipak-android-settings = "multipak.launcher:android_settings_main"
-multipak-appimage = "multipak.appimage_launcher:main"
-multipak-snap = "multipak.snap_launcher:main"
+multipak-appimage = "multipak.appimage.launcher:main"
+multipak-snap = "multipak.snap.launcher:main"
 
 [tool.hatch.version]
 path = "src/multipak/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+only-include = [
+    "src", "scripts", "data", "packaging", "android", "third_party", "LICENSES",
+    "docs", "checks", "tests", ".github", "pyproject.toml", "README.md",
+    "README.pt-BR.md", "CHANGELOG.md", "CONTRIBUTING.md", "LICENSE", "NOTICE",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/multipak"]
@@ -48,7 +59,7 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 # Modified Waydroid source, written in Waydroid's style.
-extend-exclude = ["vendor"]
+extend-exclude = ["third_party"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

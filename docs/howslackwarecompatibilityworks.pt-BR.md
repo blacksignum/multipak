@@ -79,11 +79,11 @@ Caminhos de código são relativos a `src/multipak`.
 
 | Módulo | Papel |
 | --- | --- |
-| `slackware.py` | nome do arquivo, `slack-desc`, `slack-required`, `install_name` |
+| `packages/slackware.py` | nome do arquivo, `slack-desc`, `slack-required`, `install_name` |
 | `metadata.py` | detecção depois do Arch, do Puppy e do Gentoo |
 | `models.py` (`FULL_VARIANT`, `FULL_LABEL`, ambientes `slackware-15.0[-full]`) | ambientes |
 | `engine.py` (`slackware_key_hook`, `_install_slackware`) | chave e instalação |
-| `guest.py` (`slackware_dependencies`, `missing_libraries`, `slackware_providers`) | ldd + filelists |
+| `integration/guest.py` (`slackware_dependencies`, `missing_libraries`, `slackware_providers`) | ldd + filelists |
 | `assets/slackware-gpg-key.asc` | chave pública oficial (EC56 49DA 401E 22AB FA67 36EF 6A44 63C0 4010 2233) |
 | `assets/multipak-slackware.xml` | MIME para `.txz`/`.tgz` com nome de pacote |
 | `kirigami/EnvironmentPage.qml`, `DependenciesDialog.qml` | escolha leve/completo e dependências |
@@ -104,7 +104,7 @@ a release).
 (usado pelo setup do Distrobox) e no de root (usado depois pelo `sudo slackpkg`). O
 Slackware não tem `/usr/lib/os-release`; `read_os_release` cai para `/etc/os-release`.
 O ambiente completo recebe o rótulo `FULL_LABEL`. O Python do Slackware 15.0 é 3.9:
-`guest.py` usa `from __future__ import annotations`.
+`integration/guest.py` usa `from __future__ import annotations`.
 
 ### 2.4 Instalação (`engine._install_slackware`)
 
@@ -121,7 +121,7 @@ O ambiente completo recebe o rótulo `FULL_LABEL`. O Python do Slackware 15.0 é
      quando não há nada a instalar.
 4. Bibliotecas não achadas → aviso para usar o ambiente completo.
 
-### 2.5 No contêiner (`guest.py`)
+### 2.5 No contêiner (`integration/guest.py`)
 
 `/var/log/packages/<nome>-<versão>-<arch>-<build>` para estado e arquivos. Versões
 novas: compara `/var/log/packages` com `/var/lib/slackpkg/pkglist`. Remoção:

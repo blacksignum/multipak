@@ -71,13 +71,13 @@ Code paths are relative to `src/multipak`.
 
 | Module | Role |
 | --- | --- |
-| `puppy.py` | reading, md5, `compatible_environment`, `to_slackware`, `to_deb`, names |
+| `packages/puppy.py` | reading, md5, `compatible_environment`, `to_slackware`, `to_deb`, names |
 | `metadata.py` | detection after Arch and before Gentoo; hint from the metadata |
 | `models.py` (`package_environment_kinds`, `package_profiles`) | the `.pet` sees `slackware` and `deb` environments |
 | `engine.py` (`install`, `_convert_puppy`, `_puppy_deb_dependencies`) | copy, conversion and dependencies |
-| `guest.py` (`puppy_deb_dependencies`, `run_puppy_script`, `slackware_dependencies`) | ldd, apt-file, scripts |
-| `suggestions.py` | High when it matches the metadata; Low with the suggested environment |
-| `package_icons.py` | icon read from inside the `.pet` |
+| `integration/guest.py` (`puppy_deb_dependencies`, `run_puppy_script`, `slackware_dependencies`) | ldd, apt-file, scripts |
+| `integration/suggestions.py` | High when it matches the metadata; Low with the suggested environment |
+| `integration/package_icons.py` | icon read from inside the `.pet` |
 | `assets/multipak-puppy.xml` | MIME `application/x-puppy-pet` (`*.pet`) |
 
 ### 2.2 Reading

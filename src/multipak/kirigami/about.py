@@ -1,3 +1,6 @@
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """About-window data and asynchronous, read-only backend version queries."""
 
 import configparser
@@ -22,7 +25,10 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import QGuiApplication
 
-from multipak import DISPLAY_VERSION, host
+from multipak import (
+    DISPLAY_VERSION,
+    host,
+)
 from multipak.localization import tr
 
 AUTHORS = (("Goulielmos", "https://github.com/goulielmos-linux"),)

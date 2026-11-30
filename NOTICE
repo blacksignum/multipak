@@ -1,5 +1,5 @@
 MultiPak
-Copyright (C) 2026 Goulielmos
+Copyright (C) 2026 Goulielmos (for the MultiPak Project)
 SPDX-License-Identifier: GPL-3.0-only
 
 MultiPak is free software: you can redistribute it and/or modify it
@@ -15,11 +15,14 @@ You should have received a copy of the GNU General Public License
 along with MultiPak. If not, see <https://www.gnu.org/licenses/>.
 
 Third-party components and assets retain their respective licenses and notices.
+The license texts are in LICENSES/: GPL-3.0-only, GPL-3.0-or-later, LGPL-3.0-or-later,
+Apache-2.0 and CC0-1.0 (the store metadata in packaging/). Downloaded sources kept in the
+repository, with their versions and SHA-256, are listed in third_party/SOURCES.txt.
 
 == Bundled with MultiPak ==
 
 The Flatpak bundles the components below. Their license notices are installed under
-share/licenses/io.github.goulielmos_linux.multipak/ in the Flatpak. Source archives
+share/licenses/io.github.blacksignum.multipak/ in the Flatpak. Source archives
 and checksums are listed in the Flatpak manifest, and the sources bundle published
 with each Flatpak contains those archives (see docs/development.md).
 - RPM 4.20.1, GPL-2.0-or-later (librpm: LGPL-2.0-or-later): https://rpm.org/
@@ -31,19 +34,40 @@ with each Flatpak contains those archives (see docs/development.md).
   It includes the Zstandard library, BSD-3-Clause OR GPL-2.0-only (Meta Platforms, Inc.
   and affiliates): https://github.com/facebook/zstd
 
+The Flatpak is also built on the io.qt.PySide.BaseApp 6.11 base, which places PySide6 and
+Shiboken6 6.11.3 (Qt for Python, The Qt Company Ltd.) inside the application. They are
+offered under several licenses; MultiPak uses them under LGPL-3.0-only, whose text is in
+LICENSES/. Source: https://code.qt.io/cgit/pyside/pyside-setup.git
+https://www.qt.io/qt-for-python
+
 The named Android runtime bundles modified Waydroid 1.6.3 source.
 https://github.com/waydroid/waydroid/tree/5b7e2e71be3f6bfaaaab3b461251dacaf1ce4991
 Waydroid contributors. SPDX-License-Identifier: GPL-3.0-or-later.
 Upstream license texts and the modification notice are retained in
-vendor/waydroid and in src/multipak/assets/waydroid-runtime.tar.gz.
-See vendor/waydroid/MULTIPAK-NOTICE for the modified file list.
+third_party/waydroid and in src/multipak/assets/waydroid-runtime.tar.gz.
+See third_party/waydroid/MULTIPAK-NOTICE for the modified file list.
 
-Interface icons from the KDE Breeze icon theme are distributed under the
+Interface icons from the KDE Breeze icon theme 6.31.0 are distributed under the
 LGPL-3.0-or-later. See src/multipak/kirigami/assets/breeze/COPYING-ICONS.
+https://invent.kde.org/frameworks/breeze-icons
+MultiPak modified media-playback-start, phone, process-stop-symbolic and view-more-symbolic,
+in both the light and dark folders: their 22-pixel icons are centered on a 24-pixel canvas.
 
-The waydroid.svg side bar icon is the Waydroid logo in one color, from the flat SVG
-version posted by tehnick in https://github.com/waydroid/waydroid/issues/431.
-Waydroid contributors. SPDX-License-Identifier: GPL-3.0-or-later.
+src/multipak/kirigami/assets/waydroid.png is an unmodified copy of the official
+Waydroid logo by Erfan Abdi, GNU GPL version 3 (SPDX-License-Identifier: GPL-3.0-only).
+https://commons.wikimedia.org/wiki/File:Waydroid.png
+See LICENSES/GPL-3.0-only.txt.
+
+The light/distrobox.svg and dark/distrobox.svg files under
+src/multipak/kirigami/assets/breeze/ are unmodified copies of Distrobox's official
+color logos (distrobox-logomark-light.svg and distrobox-logomark-dark.svg).
+Logo credit: David Lapshin (https://github.com/daudix), as credited at https://distrobox.it/.
+Source, pinned to the original commit:
+https://github.com/89luca89/distrobox/tree/71cf8295fb74bb2805904cb3fb497556331ec169/docs/assets/brand/svg
+The upstream repository provides the GNU GPL version 3 in COPYING.md:
+https://github.com/89luca89/distrobox/blob/71cf8295fb74bb2805904cb3fb497556331ec169/COPYING.md
+The SVGs contain no separate license notice. The GPL version 3 text is included in
+LICENSES/GPL-3.0-only.txt. These logos are not KDE Breeze artwork.
 
 src/multipak/assets/slackware-gpg-key.asc is the public signing key of the Slackware
 Linux Project (fingerprint EC56 49DA 401E 22AB FA67 36EF 6A44 63C0 4010 2233), copied
@@ -61,15 +85,20 @@ https://github.com/canonical/snapd
 Canonical Ltd. and snapd contributors. SPDX-License-Identifier: GPL-3.0-only.
 
 Android APK bundle inspection and split classification in
-src/multipak/android_bundle.py are adapted from App Manager's ApkFile.java:
+src/multipak/android/bundle.py are adapted from App Manager's ApkFile.java:
 https://github.com/MuntashirAkon/AppManager/blob/master/app/src/main/java/io/github/muntashirakon/AppManager/apk/ApkFile.java
 App Manager contributors. SPDX-License-Identifier: GPL-3.0-or-later.
 
 ARM native-bridge overlay layout and configuration properties in
-src/multipak/android_translation_helper.py follow Waydroid Extras Script:
+src/multipak/android/translation_helper.py follow Waydroid Extras Script:
 https://github.com/casualsnek/waydroid_script/blob/48dbfaf34a6ddbe78688c530f9ba1c26522aafb2/stuff/ndk.py
 Waydroid Extras Script contributors. SPDX-License-Identifier: GPL-3.0-or-later.
 Proprietary native-bridge binaries are not included in MultiPak.
+
+The protobuf field numbers that src/multipak/android/apks.py reads come from bundletool's
+commands.proto and targeting.proto:
+https://github.com/google/bundletool/tree/master/src/main/proto
+Google LLC. SPDX-License-Identifier: Apache-2.0.
 
 == Downloaded when needed ==
 
@@ -83,6 +112,20 @@ MultiPak downloads the LineageOS system and vendor images for Waydroid from
 https://ota.waydro.id/. These components keep their own licenses:
 https://lineageos.org/
 Android is a trademark of Google LLC.
+
+The ARM translation layer (libndk_translation, Google LLC, proprietary) is not bundled.
+Only when an app needs it and the user agrees, MultiPak downloads a pinned archive of it,
+checked by SHA-256, from a third-party repository and installs it in that Android
+container: https://github.com/supremegamers/vendor_google_proprietary_ndk_translation-prebuilt
+
+Snaps are not bundled. MultiPak downloads the snaps the user asks for, and the bases and
+content snaps they need, from the Snap Store (https://snapcraft.io/), checked against
+the SHA3-384 the store publishes. These components keep their own licenses.
+
+Python modules for AppImages are not bundled. When an AppImage needs a Python module that
+Fedora does not package, MultiPak may download it from the Python Package Index
+(https://pypi.org/) into the shared AppImage container. These components keep their own
+licenses.
 
 == Downloaded when needed, with extra steps ==
 

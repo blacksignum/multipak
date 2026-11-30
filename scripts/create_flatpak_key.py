@@ -1,4 +1,10 @@
-"""Create a release-signing key outside the source tree; never print its private data."""
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
+"""Create a passphrase-less release-signing key outside the source tree for batch/CI signing.
+
+It never prints the private key. The generated directory and key file have no passphrase,
+so protect host access and keep a secure offline backup."""
 
 import argparse
 import os
@@ -54,7 +60,10 @@ def main():
     (output / "fingerprint.txt").write_text(fingerprint + "\n")
     print(f"FLATPAK_GPG_KEY_ID: {fingerprint}")
     print(f"Private key file for FLATPAK_GPG_PRIVATE_KEY: {target}")
-    print("Keep this directory private and backed up. Never commit the private key.")
+    print(
+        "The private key has no passphrase for batch/CI signing. "
+        "Keep this directory private and backed up, and never commit the private key."
+    )
 
 
 if __name__ == "__main__":

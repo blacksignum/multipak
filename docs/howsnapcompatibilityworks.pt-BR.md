@@ -141,24 +141,24 @@ Caminhos de código são relativos a `src/multipak`.
 
 | Módulo | Papel |
 | --- | --- |
-| `snap_store.py` | API pública e anônima da Snap Store; download conferido por SHA3-384 |
-| `snap_yaml.py`, `snap_meta.py` | leitura estrita do `meta/snap.yaml` e regras de recusa |
-| `snap.py` | instalação, ganchos, lançamento de apps e serviços, desinstalação |
-| `snap_sandbox.py` | monta os argumentos do bubblewrap (a "visão" que o snapd daria) |
-| `snap_ctl.py` | `snapctl` sem snapd: cliente em shell dentro da bolha + servidor no MultiPak |
-| `snap_daemons.py` | serviços como unidades transitórias do `systemd --user` |
-| `snap_timer.py` | converte os timers do snapd em eventos de calendário do systemd |
-| `snap_refresh.py`, `snap_updates.py`, `snap_runtime_updates.py` | atualização e reversão |
-| `snap_components.py` | componentes opcionais (snapd 2.67+) |
-| `snap_dialog.py`, `snap_open.py` | `zenity` e `xdg-open` atendidos no desktop do usuário |
-| `snap_launcher.py` | o comando `multipak-snap` (apps, serviços, `--set`, `--admin`) |
+| `snap/store.py` | API pública e anônima da Snap Store; download conferido por SHA3-384 |
+| `snap/yaml.py`, `snap/meta.py` | leitura estrita do `meta/snap.yaml` e regras de recusa |
+| `snap/backend.py` | instalação, ganchos, lançamento de apps e serviços, desinstalação |
+| `snap/sandbox.py` | monta os argumentos do bubblewrap (a "visão" que o snapd daria) |
+| `snap/ctl.py` | `snapctl` sem snapd: cliente em shell dentro da bolha + servidor no MultiPak |
+| `snap/daemons.py` | serviços como unidades transitórias do `systemd --user` |
+| `snap/timer.py` | converte os timers do snapd em eventos de calendário do systemd |
+| `snap/refresh.py`, `snap/updates.py`, `snap/runtime_updates.py` | atualização e reversão |
+| `snap/components.py` | componentes opcionais (snapd 2.67+) |
+| `snap/dialog.py`, `snap/open.py` | `zenity` e `xdg-open` atendidos no desktop do usuário |
+| `snap/launcher.py` | o comando `multipak-snap` (apps, serviços, `--set`, `--admin`) |
 
 ### 2.2 Instalação
 
 1. **Download** (`snap_store`): o MultiPak usa a API pública da Snap Store, sem conta
    nem login. A revisão baixada é comparada com o SHA3-384 que a loja publica para ela
    antes de ser usada.
-2. **Leitura e recusa** (`snap_meta.refusal`): o snap é recusado se for de sistema
+2. **Leitura e recusa** (`refusal` em `snap/meta.py`): o snap é recusado se for de sistema
    (`kernel`, `gadget`…), de outra arquitetura, se pedir **interfaces de sistema**
    (`network-control`, `snapd-control`…), usuários de sistema desconhecidos, arquivos
    de sistema que o próprio snapd não aceitaria, ou se só tiver serviços que o
@@ -192,7 +192,7 @@ Pastas de um snap instalado:
 /tmp/multipak-private-tmp-<uid>/<id>/tmp   o /tmp do snap
 ```
 
-### 2.3 A bolha (`snap_sandbox.build`)
+### 2.3 A bolha (`build` em `snap/sandbox.py`)
 
 Para snaps **strict** e **devmode**, o bubblewrap começa com `--tmpfs /` e monta:
 
@@ -247,7 +247,7 @@ na ordem.
   ganchos (HOME `/root/snap/<nome>/<rev>`, `USER=root`). Recusa snaps classic (sem
   isolamento não há "root só lá dentro") e serviços.
 
-### 2.5 `snapctl` sem snapd (`snap_ctl.py`)
+### 2.5 `snapctl` sem snapd (`snap/ctl.py`)
 
 Dentro da bolha, `snapctl` é um script POSIX (a base pode não ter mais que shell e
 coreutils). Ele grava o pedido numa pasta compartilhada (`/snap/.multipak/channel`) e
@@ -257,7 +257,7 @@ equivalente: `get`/`set`/`unset` (guardados em `state/config.json`), `services`,
 snapd), `is-connected`, `user-open` (o `xdg-open` das bases novas abre no desktop) etc.
 Quando não há equivalente, a resposta diz isso claramente.
 
-Quem responde é um `snap_ctl.Server` (uma *thread*) dentro do processo do MultiPak que
+Quem responde é o `Server` de `snap/ctl.py` (uma *thread*) dentro do processo do MultiPak que
 abriu aquela bolha, enquanto ela existir, e cada bolha tem o seu canal
 (`snaps/<id>/channels/<canal>`):
 
@@ -268,7 +268,7 @@ abriu aquela bolha, enquanto ela existir, e cada bolha tem o seu canal
 | gancho de `--set` | `multipak-snap --set` |
 | gancho de instalação, atualização ou remoção | o assistente ou o gerenciador que faz a operação |
 
-### 2.6 Serviços (`snap_daemons.py`, `snap.run_service`)
+### 2.6 Serviços (`snap/daemons.py`, `run_service` em `snap/backend.py`)
 
 - Cada serviço vira uma **unidade transitória** do `systemd --user`
   (`multipak-snap-<id>-<serviço>.service`, criada com `systemd-run`), que executa
@@ -313,7 +313,7 @@ abriu aquela bolha, enquanto ela existir, e cada bolha tem o seu canal
   serviço do desktop.
 - Linha de comando: `multipak-snap --services list|start|stop|restart <id> [serviço…]`.
 
-### 2.7 Atualização e reversão (`snap_refresh.py`)
+### 2.7 Atualização e reversão (`snap/refresh.py`)
 
 1. Baixa e extrai a revisão nova num diretório de preparo (`.refresh`), com bases e
    conteúdo novos, **com os serviços no ar**.
@@ -359,7 +359,7 @@ vermelho, com ícone de alerta) e os botões **Recusar** e **Aprovar**. Fechar a
 vale como Recusar. Na lista, uma porta aberta à rede aparece como "Aceitar conexões de
 outros computadores da rede (porta 8080)". Essas portas também aparecem na instalação de
 um snap novo, numa frase completa ("Este aplicativo aceita conexões de outros
-computadores da rede (porta 8080).", `snap_meta.network_warning`): como aviso acima
+computadores da rede (porta 8080).", `snap/meta.network_warning`): como aviso acima
 dos alertas recolhidos na página de revisão (`Welcome.snapNetworkWarning`) e entre os
 avisos guardados com o snap instalado (`limitations`).
 
@@ -390,5 +390,35 @@ privado, atalhos, autostart e serviços de D-Bus, e recolhe bases que ficaram se
   (ou o botão de registro do serviço, em **Gerenciador → Serviços Snap**).
 - Estado: `multipak-snap --services list <id>`.
 - Rodar um serviço em primeiro plano para ver o erro: `flatpak run
-  --command=multipak-snap io.github.goulielmos_linux.multipak -- --service <id>
+  --command=multipak-snap io.github.blacksignum.multipak -- --service <id>
   <serviço>`.
+
+## 3. Notas do código
+
+Detalhes que saíram dos comentários do código, para os cabeçalhos ficarem curtos.
+
+### `src/multipak/snap/backend.py`
+
+Os arquivos do snap, a base e os snaps de conteúdo de que ele precisa são extraídos uma vez na
+pasta de dados do MultiPak. Ao abrir um app, o bubblewrap monta a visão de arquivos que o snapd
+daria a ele e roda o comando declarado no `meta/snap.yaml`. Bases e snaps de conteúdo são
+compartilhados entre os snaps instalados.
+
+### `src/multipak/snap/components.py`
+
+Cada componente aparece em `/snap/<nome>/components/mnt/<componente>/<revisão>`, e o snap acha os
+instalados para a revisão dele por `$SNAP_COMPONENTS`, que é `/snap/<nome>/components/<revisão>`.
+A lista de componentes que a loja dá para a revisão instalada fica guardada, para que o aplicativo
+possa pedir um depois com `snapctl install +componente`.
+
+### `src/multipak/snap/yaml.py`
+
+O Snapcraft escreve o `snap.yaml` em estilo de bloco: mapas, listas, escalares simples ou entre
+aspas, escalares de bloco (`|` e `>`) e pequenas coleções em linha. O leitor aceita só esse
+subconjunto. Os escalares voltam como texto; quem chama converte os poucos campos numéricos ou
+booleanos que usa.
+
+### `src/multipak/snap/dialog.py`
+
+Os snaps muitas vezes esperam o zenity, comum no GNOME mas ausente na bolha. Por isso um pequeno
+cliente zenity dentro da bolha manda os pedidos para o MultiPak, que mostra as janelas fora dela.

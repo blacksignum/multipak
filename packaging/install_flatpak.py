@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright © 2026 Goulielmos (for the MultiPak Project)
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Install the application and desktop exports into the Flatpak build tree."""
 
 import json
@@ -9,8 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = Path("/app")
-APP_ID = "io.github.goulielmos_linux.multipak"
-INSTALLER_ID = APP_ID + ".installer"
+APP_ID = "io.github.blacksignum.multipak"
 
 
 def install(source, destination):
@@ -38,6 +40,26 @@ def bundled_versions():
     return found
 
 
+def install_desktop_files():
+    """File activation must use the sandbox app ID, not a secondary desktop ID.
+
+    Portals may grant a forwarded document to the selected desktop ID. A separate
+    .installer ID cannot read that grant from the actual Flatpak sandbox.
+    """
+    manager = (ROOT / "data/io.github.multipak.manager.desktop").read_text()
+    installer = (ROOT / "data/io.github.multipak.installer.desktop").read_text()
+    text = manager.replace("io.github.multipak.manager", APP_ID)
+    text = text.replace("Exec=multipak-manager\n", "Exec=multipak-open %u\n")
+    text = text.replace(f"Icon={APP_ID}\n", f"Icon={APP_ID}.manager\n")
+    mimes = next(line for line in installer.splitlines() if line.startswith("MimeType="))
+    text += mimes + "\n"
+    target = PREFIX / "share/applications" / f"{APP_ID}.desktop"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+    # Remove stale exports if the build tree is reused.
+    (target.parent / f"{APP_ID}.installer.desktop").unlink(missing_ok=True)
+
+
 def main():
     packages = Path(sysconfig.get_path("purelib", vars={"base": str(PREFIX)}))
     shutil.copytree(
@@ -48,9 +70,11 @@ def main():
     )
     for name, module, function in (
         ("multipak-manager", "launcher", "manager_main"),
+        ("multipak-open", "launcher", "desktop_main"),
         ("multipak-installer", "launcher", "main"),
-        ("multipak-appimage", "appimage_launcher", "main"),
-        ("multipak-snap", "snap_launcher", "main"),
+        ("multipak-android", "android.launcher", "main"),
+        ("multipak-appimage", "appimage.launcher", "main"),
+        ("multipak-snap", "snap.launcher", "main"),
     ):
         target = PREFIX / "bin" / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -60,14 +84,9 @@ def main():
             encoding="utf-8",
         )
         target.chmod(0o755)
-    for role, desktop_id in (("manager", APP_ID), ("installer", INSTALLER_ID)):
-        text = (ROOT / "data" / f"io.github.multipak.{role}.desktop").read_text()
-        text = text.replace(f"io.github.multipak.{role}", desktop_id)
+    install_desktop_files()
+    for role in ("manager", "installer"):
         icon_id = f"{APP_ID}.{role}"
-        text = text.replace(f"Icon={desktop_id}\n", f"Icon={icon_id}\n")
-        target = PREFIX / "share/applications" / f"{desktop_id}.desktop"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text, encoding="utf-8")
         for extension, size in (("svg", "scalable"), ("png", "256x256")):
             install(
                 ROOT / "src/multipak/kirigami/assets" / f"multipak-{role}.{extension}",
@@ -100,6 +119,8 @@ def main():
     versions.write_text(json.dumps(bundled_versions(), indent=2) + "\n", encoding="utf-8")
     for name in ("LICENSE", "NOTICE"):
         install(ROOT / name, PREFIX / "share/licenses" / APP_ID / name)
+    for text in sorted((ROOT / "LICENSES").glob("*.txt")):
+        install(text, PREFIX / "share/licenses" / APP_ID / "LICENSES" / text.name)
 
 
 if __name__ == "__main__":
