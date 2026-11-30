@@ -31,42 +31,42 @@
   <url type="bugtracker">https://github.com/blacksignum/multipak/issues</url>
   <screenshots>
     <screenshot type="default">
-      <image type="source" width="958" height="806">https://raw.githubusercontent.com/blacksignum/multipak/main/docs/screenshots/1.1.0/application-manager.png</image>
+      <image type="source" width="902" height="750">https://raw.githubusercontent.com/blacksignum/multipak/main/docs/screenshots/1.1.0/application-manager.png</image>
       <caption>Manage applications, containers and preferences</caption>
       <caption xml:lang="pt_BR">Gerencie aplicativos, contêineres e preferências</caption>
       <caption xml:lang="pt_PT">Gira aplicações, contentores e preferências</caption>
       <caption xml:lang="es">Administra aplicaciones, contenedores y preferencias</caption>
     </screenshot>
     <screenshot>
-      <image type="source" width="684" height="414">https://raw.githubusercontent.com/blacksignum/multipak/main/docs/screenshots/1.1.0/installation-welcome.png</image>
+      <image type="source" width="628" height="358">https://raw.githubusercontent.com/blacksignum/multipak/main/docs/screenshots/1.1.0/installation-welcome.png</image>
       <caption>Review the package and search the app store</caption>
       <caption xml:lang="pt_BR">Revise o pacote e procure na loja de aplicativos</caption>
       <caption xml:lang="pt_PT">Consulte as informações do pacote e pesquise na loja de aplicações</caption>
       <caption xml:lang="es">Revisa el paquete y busca en la tienda de aplicaciones</caption>
     </screenshot>
     <screenshot>
-      <image type="source" width="684" height="558">https://raw.githubusercontent.com/blacksignum/multipak/main/docs/screenshots/1.1.0/installation-settings.png</image>
+      <image type="source" width="628" height="502">https://raw.githubusercontent.com/blacksignum/multipak/main/docs/screenshots/1.1.0/installation-settings.png</image>
       <caption>Choose installation settings</caption>
       <caption xml:lang="pt_BR">Escolha as configurações da instalação</caption>
       <caption xml:lang="pt_PT">Escolha as definições de instalação</caption>
       <caption xml:lang="es">Elige la configuración de instalación</caption>
     </screenshot>
     <screenshot>
-      <image type="source" width="684" height="694">https://raw.githubusercontent.com/blacksignum/multipak/main/docs/screenshots/1.1.0/installation-summary.png</image>
+      <image type="source" width="628" height="638">https://raw.githubusercontent.com/blacksignum/multipak/main/docs/screenshots/1.1.0/installation-summary.png</image>
       <caption>Review the installation before continuing</caption>
       <caption xml:lang="pt_BR">Revise a instalação antes de continuar</caption>
       <caption xml:lang="pt_PT">Reveja os detalhes da instalação antes de continuar</caption>
       <caption xml:lang="es">Revisa los detalles de la instalación antes de continuar</caption>
     </screenshot>
     <screenshot>
-      <image type="source" width="684" height="420">https://raw.githubusercontent.com/blacksignum/multipak/main/docs/screenshots/1.1.0/installation-progress.png</image>
+      <image type="source" width="628" height="364">https://raw.githubusercontent.com/blacksignum/multipak/main/docs/screenshots/1.1.0/installation-progress.png</image>
       <caption>Follow installation progress</caption>
       <caption xml:lang="pt_BR">Acompanhe o progresso da instalação</caption>
       <caption xml:lang="pt_PT">Acompanhe o progresso da instalação</caption>
       <caption xml:lang="es">Sigue el progreso de la instalación</caption>
     </screenshot>
     <screenshot>
-      <image type="source" width="684" height="426">https://raw.githubusercontent.com/blacksignum/multipak/main/docs/screenshots/1.1.0/installation-completed.png</image>
+      <image type="source" width="628" height="370">https://raw.githubusercontent.com/blacksignum/multipak/main/docs/screenshots/1.1.0/installation-completed.png</image>
       <caption>Confirm that the installation is complete</caption>
       <caption xml:lang="pt_BR">Confirme que a instalação terminou</caption>
       <caption xml:lang="pt_PT">Confirme que a instalação foi concluída</caption>
