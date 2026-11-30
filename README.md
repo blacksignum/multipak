@@ -6,8 +6,11 @@
 
 <p align="center">MultiPak is a graphical tool for atomic Linux systems that installs packages in multiple formats without modifying the base system. Just open a package file, and the Installation Wizard handles the rest.</p>
 
-##
-<h2 align="center">Features</h2>
+<hr>
+
+<h3 align="center">Features</h3>
+
+<hr>
 
 - **Automatically installs distribution packages** and their dependencies in Distrobox
   containers. The supported distributions are in the table below.
@@ -27,8 +30,11 @@
 - **Looks for a Flatpak alternative** in your app store (Bazaar, GNOME Software or KDE
   Discover).
 
-##
-<h2 align="center">Supported packages</h2>
+<hr>
+
+<h3 align="center">Supported packages</h3>
+
+<hr>
 
 
 <div align="center">
@@ -55,13 +61,19 @@
 \* Alpine packages and Android apps share the `.apk` extension; MultiPak tells them apart
 by their contents.
 
-##
-<h2 align="center">Screenshots</h2>
+<hr>
+
+<h3 align="center">Screenshots</h3>
+
+<hr>
 
 <p align="center"><img src="docs/screenshots/1.1.0/overview.png" alt="MultiPak Application Manager and Installation Wizard"></p>
 
-##
-<h2 align="center">Installation</h2>
+<hr>
+
+<h3 align="center">Installation</h3>
+
+<hr>
 
 MultiPak is a single Flatpak with both the Installation Wizard and the Application
 Manager.
@@ -70,16 +82,22 @@ Manager.
 2. Open it with a Flatpak installer, such as Bazaar, Discover, GNOME Software or
    Warehouse, and click **Install**.
 
-##
-<h2 align="center">Updates</h2>
+<hr>
+
+<h3 align="center">Updates</h3>
+
+<hr>
 
 Signed updates arrive through your app store, like any other Flatpak. MultiPak tells you
 when a new version is out, and you can ask to be reminded later. A required security
 update blocks new installations until MultiPak is updated; you can still see and
 uninstall your applications.
 
-##
-<h2 align="center">Compatibility</h2>
+<hr>
+
+<h3 align="center">Compatibility</h3>
+
+<hr>
 
 MultiPak focuses on Universal Blue (Bazzite, Aurora and Bluefin) and Fedora Atomic Desktops
 (Silverblue and Kinoite). It is developed on Bazzite and tested on all of them. It may also
@@ -97,8 +115,11 @@ Some formats need more than what the Flatpak already provides:
   Creating a container asks for your password and downloads Android images.
   [See how the Waydroid integration works.](docs/howwaydroidintegrationworks.md)
 
-##
-<h2 align="center">Important notes</h2>
+<hr>
+
+<h3 align="center">Important notes</h3>
+
+<hr>
 
 - Install packages only from sources you trust. Distrobox containers and snaps share your
   home folder, devices and desktop session, so they are not a security sandbox.
@@ -111,16 +132,22 @@ Some formats need more than what the Flatpak already provides:
   container. Its home folder is kept unless you choose otherwise.
   [See how MultiPak manages containers](docs/howcontainermanagementworks.md).
 
-##
-<h2 align="center">Documentation</h2>
+<hr>
+
+<h3 align="center">Documentation</h3>
+
+<hr>
 
 - [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md)
 - [Local development](docs/development.md)
 - [Architecture](docs/architecture.md)
 
-##
-<h2 align="center">License</h2>
+<hr>
+
+<h3 align="center">License</h3>
+
+<hr>
 
 MultiPak is licensed under `GPL-3.0-only`. Third-party components keep their own licenses.
 
