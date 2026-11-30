@@ -6,7 +6,11 @@
 
 <p align="center">O MultiPak é uma ferramenta gráfica para sistemas Linux atômicos que instala pacotes em vários formatos sem alterar o sistema base. Basta abrir um arquivo de pacote e o Assistente de Instalação cuida do resto.</p>
 
-##
+<hr>
+
+<h3 align="center">Recursos</h3>
+
+<hr>
 
 - **Instala automaticamente pacotes de distribuições** e suas dependências em
   contêineres Distrobox. Veja na tabela abaixo quais distribuições são compatíveis.
@@ -27,7 +31,11 @@
 - **Procura uma alternativa em Flatpak** na sua loja de aplicativos (Bazaar, GNOME
   Software ou KDE Discover).
 
-## Pacotes suportados
+<hr>
+
+<h3 align="center">Pacotes suportados</h3>
+
+<hr>
 
 <div align="center">
 
@@ -53,11 +61,19 @@
 \* Pacotes do Alpine e aplicativos Android usam a mesma extensão `.apk`; o MultiPak os
 diferencia pelo conteúdo.
 
-## Capturas de tela
+<hr>
+
+<h3 align="center">Capturas de tela</h3>
+
+<hr>
 
 <p align="center"><img src="docs/screenshots/1.1.0/overview.png" alt="Gerenciador de Aplicativos e Assistente de Instalação do MultiPak"></p>
 
-## Instalação
+<hr>
+
+<h3 align="center">Instalação</h3>
+
+<hr>
 
 O MultiPak é um único Flatpak, com o Assistente de Instalação e o Gerenciador de Aplicativos.
 
@@ -65,14 +81,22 @@ O MultiPak é um único Flatpak, com o Assistente de Instalação e o Gerenciado
 2. Abra-o com um instalador de Flatpak, como Bazaar, Discover, GNOME Software ou Warehouse,
    e clique em **Instalar**.
 
-## Atualizações
+<hr>
+
+<h3 align="center">Atualizações</h3>
+
+<hr>
 
 As atualizações assinadas chegam pela sua loja de aplicativos, como em qualquer outro
 Flatpak. O MultiPak avisa quando sai uma versão nova, e você pode pedir para ser lembrado
 depois. Uma atualização de segurança obrigatória bloqueia novas instalações até o MultiPak
 ser atualizado; você ainda pode ver e desinstalar seus aplicativos.
 
-## Compatibilidade
+<hr>
+
+<h3 align="center">Compatibilidade</h3>
+
+<hr>
 
 O MultiPak é voltado ao Universal Blue (Bazzite, Aurora e Bluefin) e aos Fedora Atomic
 Desktops (Silverblue e Kinoite). É desenvolvido no Bazzite e testado em todas essas
@@ -90,7 +114,11 @@ Alguns formatos precisam de mais do que o próprio Flatpak já oferece:
   Criar um contêiner pede sua senha e baixa as imagens do Android.
   [Veja como funciona a integração com o Waydroid.](docs/howwaydroidintegrationworks.pt-BR.md)
 
-## Avisos importantes
+<hr>
+
+<h3 align="center">Avisos importantes</h3>
+
+<hr>
 
 - Instale pacotes apenas de fontes em que você confia. Os contêineres Distrobox e os snaps
   compartilham sua pasta pessoal, seus dispositivos e sua sessão, então não são uma área
@@ -104,7 +132,11 @@ Alguns formatos precisam de mais do que o próprio Flatpak já oferece:
   contêiner. A pasta pessoal dele é mantida, a menos que você escolha o contrário.
   [Veja como o MultiPak gerencia os contêineres](docs/howcontainermanagementworks.pt-BR.md).
 
-## Documentação
+<hr>
+
+<h3 align="center">Documentação</h3>
+
+<hr>
 
 Estes documentos estão em inglês.
 
@@ -113,7 +145,11 @@ Estes documentos estão em inglês.
 - [Desenvolvimento local](docs/development.md)
 - [Arquitetura](docs/architecture.md)
 
-## Licença
+<hr>
+
+<h3 align="center">Licença</h3>
+
+<hr>
 
 O MultiPak é licenciado sob a `GPL-3.0-only`. Componentes de terceiros mantêm as próprias licenças.
 
