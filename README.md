@@ -12,10 +12,11 @@
   containers. The supported distributions are in the table below.
 - **Installs snaps without snapd**, from a file, a link or the Snap Store, background
   services included.
-- **Runs AppImages**, even those that need libraries your system lacks.
+- **Runs AppImages**, offering to install the dependencies your system lacks.
 - **Installs Android apps** in separate Android 11 or 13 containers using Waydroid.
-- **Brings Android apps to the desktop:** they follow the desktop's language, time zone
-  and theme, and share files with Linux.
+- **Integrates Android with your desktop:** apps use your language, time zone and light
+  or dark theme, and files move between Android and Linux in both directions. For each
+  app, choose whether the mouse acts as touch and the arrow keys as swipe gestures.
 - **Manages its containers in one place:** see the apps in each one, update, stop,
   restart or remove Distrobox containers, and create or remove Android containers.
 - **Always up to date:** new distribution releases show up on their own, without a
@@ -23,7 +24,7 @@
 - **Shows everything before installing**: the application, the container and how sure
   MultiPak is about the choice.
 - **Looks for a Flatpak alternative** in your app store (Bazaar, GNOME Software or KDE
-  Discover) before you install.
+  Discover).
 
 ## Supported packages
 
