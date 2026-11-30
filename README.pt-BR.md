@@ -14,8 +14,11 @@
   incluindo os serviços em segundo plano.
 - **Executa AppImages**, mesmo quando precisam de bibliotecas que seu sistema não tem.
 - **Instala aplicativos Android** em contêineres separados com Android 11 ou 13 usando
-  o Waydroid. Gerencie os contêineres no MultiPak e compartilhe arquivos entre Android
-  e Linux.
+  o Waydroid.
+- **Integra os aplicativos Android ao desktop:** atalhos no menu de aplicativos, o idioma,
+  o fuso horário e o tema do desktop, e compartilhamento de arquivos entre Android e Linux.
+- **Gerencia seus contêineres num só lugar:** veja os aplicativos de cada um, atualize,
+  pare, reinicie ou remova os contêineres Distrobox, e crie ou remova os contêineres Android.
 - **Sempre atualizado.** Novas versões das distribuições aparecem automaticamente, sem
   precisar atualizar o MultiPak (exceto Slackware, Pisi Linux e Android).
 - **Mostra tudo antes de instalar.** Você vê o aplicativo, o contêiner e o grau de
