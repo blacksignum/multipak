@@ -14,8 +14,8 @@
   services included.
 - **Runs AppImages**, even those that need libraries your system lacks.
 - **Installs Android apps** in separate Android 11 or 13 containers using Waydroid.
-- **Brings Android apps to the desktop:** shortcuts in your launcher, the desktop's
-  language, time zone and theme, and file sharing between Android and Linux.
+- **Brings Android apps to the desktop:** they follow the desktop's language, time zone
+  and theme, and share files with Linux.
 - **Manages its containers in one place:** see the apps in each one, update, stop,
   restart or remove Distrobox containers, and create or remove Android containers.
 - **Always up to date:** new distribution releases show up on their own, without a

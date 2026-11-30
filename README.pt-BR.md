@@ -15,8 +15,8 @@
 - **Executa AppImages**, mesmo quando precisam de bibliotecas que seu sistema não tem.
 - **Instala aplicativos Android** em contêineres separados com Android 11 ou 13 usando
   o Waydroid.
-- **Integra os aplicativos Android ao desktop:** atalhos no menu de aplicativos, o idioma,
-  o fuso horário e o tema do desktop, e compartilhamento de arquivos entre Android e Linux.
+- **Integra os aplicativos Android ao desktop:** eles seguem o idioma, o fuso horário e o
+  tema do desktop, e trocam arquivos com o Linux.
 - **Gerencia seus contêineres num só lugar:** veja os aplicativos de cada um, atualize,
   pare, reinicie ou remova os contêineres Distrobox, e crie ou remova os contêineres Android.
 - **Sempre atualizado.** Novas versões das distribuições aparecem automaticamente, sem
