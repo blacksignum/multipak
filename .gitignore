@@ -13,9 +13,6 @@ dist/
 src/multipak/assets/update-signing.gpg
 
 .claude/
-.copilot/
-.cursor/
-.aider*
 .env
 .env.*
 
