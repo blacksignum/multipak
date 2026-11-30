@@ -222,7 +222,7 @@ def recreate_shortcuts(engine, identifier, transaction_id):
     from pathlib import Path
 
     from multipak.integration import guest
-    from multipak.integration.desktop import export_desktops
+    from multipak.integration.desktop import export_desktops, export_icons, save_launcher_icon
 
     with engine.store.lock():
         container = verified(engine, identifier)
@@ -266,5 +266,10 @@ def recreate_shortcuts(engine, identifier, transaction_id):
             payload = json.loads(lines[0][len(guest.MARKER) :])
             if not export_desktops(engine.store, tx, payload["desktops"], log=engine._log):
                 raise ValueError(tr("No application shortcut was found."))
+            try:
+                save_launcher_icon(engine.store, tx, payload)
+                export_icons(engine.store, tx)
+            except OSError as exc:
+                engine._log(str(exc))
         engine.store.save(tx)
     return discover(engine)

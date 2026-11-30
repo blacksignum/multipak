@@ -269,3 +269,117 @@ def remove_container_icon(store: Store, tx: Transaction) -> None:
         and parser.get("Desktop Entry", "X-MultiPak-ContainerID", fallback="") == tx.container_id
     ):
         path.unlink()
+
+
+# Standard hicolor sizes: a PNG goes to the nearest one, an SVG to "scalable".
+ICON_SIZES = (16, 22, 24, 32, 48, 64, 96, 128, 192, 256, 512)
+_ICON_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,127}")
+
+
+def save_package_icon(store: Store, tx: Transaction, data: bytes, extension: str) -> None:
+    """Keep the icon read from the package with the installation record."""
+    if data and extension in (".png", ".svg"):
+        (store.directory(tx.id) / ("icon" + extension)).write_bytes(data)
+
+
+def save_launcher_icon(store: Store, tx: Transaction, payload: dict) -> None:
+    """Prefer the icon the launcher uses, read inside the container after installation,
+    to the one guessed from the package file."""
+    extension = payload.get("icon_extension")
+    try:
+        data = base64.b64decode(payload.get("icon", ""), validate=True)
+    except (binascii.Error, TypeError, ValueError):
+        return
+    if extension not in (".png", ".svg") or not 0 < len(data) <= 1024 * 1024:
+        return
+    if (extension == ".png") != data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return
+    directory = store.directory(tx.id)
+    for other in (".png", ".svg"):
+        (directory / ("icon" + other)).unlink(missing_ok=True)
+    save_package_icon(store, tx, data, extension)
+
+
+def _icon_theme(store: Store) -> Path:
+    return store.applications.parent / "icons" / "hicolor"
+
+
+def _png_size(data: bytes) -> int:
+    if not data.startswith(b"\x89PNG\r\n\x1a\n") or len(data) < 24:
+        return 0
+    return int.from_bytes(data[16:20], "big")
+
+
+def _theme_icon_names(store: Store, tx: Transaction) -> list[str]:
+    names = []
+    for launcher in tx.launchers:
+        try:
+            parser = parse_desktop(store.launcher(tx, launcher).read_text(encoding="utf-8"))
+            name = parser.get("Desktop Entry", "Icon", fallback="")
+        except (OSError, UnicodeError, ValueError, configparser.Error):
+            continue
+        if _ICON_NAME.fullmatch(name) and name != "application-x-executable":
+            names.append(name.removesuffix(".png").removesuffix(".svg"))
+    return list(dict.fromkeys(names))
+
+
+def export_icons(store: Store, tx: Transaction) -> None:
+    """A container's icons are not host icons: add the package's icon to the host theme
+    under the name its launchers use, unless the host already has an icon of that name."""
+    import os
+
+    directory = store.directory(tx.id)
+    source = next(
+        (
+            directory / ("icon" + ext)
+            for ext in (".svg", ".png")
+            if (directory / ("icon" + ext)).is_file()
+        ),
+        None,
+    )
+    if source is None:
+        return
+    data = source.read_bytes()
+    if source.suffix == ".svg":
+        folder = "scalable"
+    else:
+        width = _png_size(data)
+        if not width:
+            return
+        size = min(ICON_SIZES, key=lambda item: abs(item - width))
+        folder = f"{size}x{size}"
+    theme = _icon_theme(store)
+    for name in _theme_icon_names(store, tx):
+        if any(theme.glob(f"*/apps/{name}.*")):
+            continue
+        target = theme / folder / "apps" / (name + source.suffix)
+        if str(target) not in tx.exported_icons:
+            tx.exported_icons.append(str(target))
+            store.save(tx)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        temporary = target.with_suffix(".tmp")
+        temporary.write_bytes(data)
+        temporary.replace(target)
+        # Desktops refresh a theme when its folder changes.
+        os.utime(theme)
+
+
+def remove_exported_icons(store: Store, tx: Transaction, leaving=()) -> None:
+    """Remove the icons this installation added, unless another one still uses them.
+    ``leaving``: IDs of installations removed in the same operation."""
+    theme = _icon_theme(store)
+    gone = {tx.id, *leaving}
+    others = [other for other in store.transactions() if other.id not in gone]
+    for value in tx.exported_icons:
+        path = Path(value)
+        if not path.is_relative_to(theme) or not _ICON_NAME.fullmatch(path.name):
+            continue
+        heir = next(
+            (other for other in others if path.stem in _theme_icon_names(store, other)), None
+        )
+        if heir is not None:
+            if value not in heir.exported_icons:
+                heir.exported_icons.append(value)
+                store.save(heir)
+        elif not path.is_symlink():
+            path.unlink(missing_ok=True)

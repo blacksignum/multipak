@@ -821,7 +821,49 @@ def collect(kind: str, name: str) -> dict:
                 "content": base64.b64encode(path.read_bytes()).decode("ascii"),
             }
         )
-    return {"desktops": desktops}
+    return {"desktops": desktops, **launcher_icon(files, desktops)}
+
+
+ICON_LIMIT = 1024 * 1024
+
+
+def launcher_icon(files: list[str], desktops: list[dict]) -> dict:
+    """The icon the first launcher names, among the package's own files: an SVG, else
+    the largest PNG up to 512 pixels. The host cannot read the container's themes."""
+    names = []
+    for desktop in desktops:
+        text = base64.b64decode(desktop["content"]).decode("utf-8", "replace")
+        for line in text.splitlines():
+            if line.startswith("Icon="):
+                names.append(line[5:].strip())
+                break
+    best = None
+    for value in files:
+        path = Path(value)
+        if path.suffix not in (".svg", ".png") or not path.is_file() or path.is_symlink():
+            continue
+        if not any(value == name or path.stem == name for name in names):
+            continue
+        if not (
+            value in names
+            or value.startswith("/usr/share/pixmaps/")
+            or (value.startswith("/usr/share/icons/") and "/apps/" in value)
+        ):
+            continue
+        size = 0 if path.suffix == ".svg" else 1
+        pixels = next(
+            (int(part.split("x")[0]) for part in path.parts if part.split("x")[0].isdigit()),
+            48,
+        )
+        rank = (size, -pixels if pixels <= 512 else pixels)
+        if path.stat().st_size <= ICON_LIMIT and (best is None or rank < best[0]):
+            best = (rank, path)
+    if best is None:
+        return {}
+    return {
+        "icon": base64.b64encode(best[1].read_bytes()).decode("ascii"),
+        "icon_extension": best[1].suffix,
+    }
 
 
 if __name__ == "__main__":

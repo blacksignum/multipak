@@ -11,7 +11,8 @@
 O MultiPak instala os pacotes Linux em contêineres do Distrobox (Podman): um por distribuição e
 versão, como `MultiPak-Fedora-43` ou `MultiPak-Ubuntu-24.04`. Vários aplicativos da mesma
 distribuição dividem o mesmo contêiner. Cada contêiner tem uma pasta pessoal própria, separada da
-sua, e os atalhos dos aplicativos vão para o menu do desktop. A exceção é o contêiner dos
+sua, e os atalhos dos aplicativos vão para o menu do desktop, com o ícone de cada aplicativo. A
+exceção é o contêiner dos
 AppImages, que usa a sua pasta pessoal, como qualquer AppImage.
 
 O MultiPak só trata como seus os contêineres que **ele mesmo criou**. Um contêiner criado por você,
@@ -51,8 +52,8 @@ os Android. [Veja como gerenciar os contêineres Android](howwaydroidintegration
 
 - Quando você desinstala o último aplicativo de um contêiner do MultiPak, o Gerenciador pergunta
   se quer remover o contêiner também.
-- **Remover contêiner** mostra os aplicativos registrados nele e pede confirmação. Os atalhos e os
-  registros desses aplicativos saem junto.
+- **Remover contêiner** mostra os aplicativos registrados nele e pede confirmação. Os atalhos, os
+  ícones e os registros desses aplicativos saem junto.
 - A pasta pessoal do contêiner fica, a menos que você marque **Excluir também a pasta pessoal do
   contêiner**. Os arquivos fora dela, dentro do contêiner, são apagados. A imagem base da
   distribuição fica, para não ser baixada de novo.
@@ -139,7 +140,19 @@ Caminhos de código são relativos a `src/multipak`.
 - `create` cria um contêiner vazio pelo mesmo caminho das instalações, com o registro e o
   desfazer em caso de falha.
 
-### 2.5 Remoção
+### 2.5 Atalhos e ícones
+
+- Depois da instalação, `guest.py` lê dentro do contêiner os atalhos do pacote e o ícone que o
+  atalho indica, entre os arquivos do próprio pacote (`/usr/share/icons/…/apps/` ou
+  `/usr/share/pixmaps/`): um SVG ou o maior PNG até 512 px.
+- `desktop.export_icons` copia esse ícone para `~/.local/share/icons/hicolor/<tamanho>/apps/`,
+  com o nome que o atalho usa. Um ícone que já exista com esse nome não é substituído.
+- O registro guarda os ícones copiados (`exported_icons`). Eles saem com o aplicativo, a não ser
+  que outro aplicativo instalado use o mesmo nome.
+- O resumo do assistente mostra o ícone lido do arquivo do pacote, em segundo plano e com limite
+  (8 s ou 512 MB). Em pacotes grandes, fica o ícone genérico.
+
+### 2.6 Remoção
 
 - Ao desinstalar um aplicativo, `uninstall_application` remove o aplicativo primeiro. Depois
   oferece o contêiner se ele for do MultiPak (registro, criação pela mesma instalação ou atalho do
@@ -150,7 +163,7 @@ Caminhos de código são relativos a `src/multipak`.
   se foi criada pelo MultiPak, está montada nesse contêiner e não é usada por outro. A imagem base
   não é removida.
 
-### 2.6 Contêiner renomeado ou apagado
+### 2.7 Contêiner renomeado ou apagado
 
 - Cada aplicativo instalado num contêiner guarda o ID e o nome dele. `abandoned()` compara esses
   dados com `podman ps --all`. Se o ID não existe mais, ou existe com outro nome, o aplicativo
@@ -166,7 +179,7 @@ Caminhos de código são relativos a `src/multipak`.
   volta (`_reclaim`) o nome padrão ou o menor livre na próxima vez que é usado; apagado, o
   Gerenciador oferece recriá-lo e reinstalar as dependências.
 
-### 2.7 Diferenças em relação ao uso normal
+### 2.8 Diferenças em relação ao uso normal
 
 | Assunto | Distrobox de verdade | MultiPak |
 | --- | --- | --- |
@@ -176,10 +189,12 @@ Caminhos de código são relativos a `src/multipak`.
 | Remover | `distrobox rm` apaga o que for pedido | confere identidade, posse e aplicativos; mantém a pasta pessoal e a imagem base |
 | Pasta pessoal | a sua, por padrão | uma própria por contêiner; o dos AppImages usa a sua |
 
-### 2.8 Onde olhar quando algo dá errado
+### 2.9 Onde olhar quando algo dá errado
 
 - `podman ps --all --filter label=io.github.multipak.transaction`: os contêineres do MultiPak.
 - `podman inspect <nome>`: os rótulos e o ID.
 - `~/.local/share/multipak/installations/environments/<nome>/`: o `container.json` e a pasta
   pessoal (`home`).
 - `~/.local/share/multipak/installations/<id>/installation.log`: o log de cada instalação.
+- `~/.local/share/icons/hicolor/<tamanho>/apps/`: os ícones copiados. O registro de cada
+  instalação lista os seus em `exported_icons`.

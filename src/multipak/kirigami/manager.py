@@ -60,7 +60,7 @@ from .distrobox_containers import DistroboxContainers
 from .identity import configure_application
 from .languages import bind_languages
 from .legacy_migration import bind_legacy_migration
-from .manager_icons import GENERIC_ICON, application_icon
+from .manager_icons import GENERIC_ICON, application_icon, cache_android_icons
 from .shutdown import release_engine
 from .update_notice import bind_update_notice, installation_allowed
 
@@ -1582,6 +1582,8 @@ class Manager(QObject):
         states.update(dict.fromkeys(missing, "missing"))
         items = self._removable() + [tx for tx in system if states.get(tx.id) != "absent"]
         items.sort(key=lambda tx: (tx.package_name.casefold(), tx.container, tx.id))
+        if not self.preview:
+            cache_android_icons(engine.runner, self.store, items)
         return items, states, error
 
     @Property("QVariantList", notify=changed)

@@ -34,8 +34,12 @@ from multipak.containers.progress import ImageProgress, PackageProgress
 from multipak.integration import guest
 from multipak.integration.desktop import (
     export_desktops,
+    export_icons,
     register_container_icon,
     remove_container_icon,
+    remove_exported_icons,
+    save_launcher_icon,
+    save_package_icon,
 )
 from multipak.localization import tr
 from multipak.packages import (
@@ -343,6 +347,12 @@ class Engine:
             directory = self.store.directory(token)
             try:
                 self.store.save(self.tx)
+                try:
+                    save_package_icon(
+                        self.store, self.tx, package.icon_data, package.icon_extension
+                    )
+                except OSError as exc:
+                    self._log(str(exc))
                 self._stage(2, tr("Preparing a copy of the package…"))
                 staged = directory / self.package_file
                 source = directory / "source.pet" if converted else staged
@@ -817,6 +827,11 @@ class Engine:
         self._stage(96, tr("Adding application shortcuts…"))
         count = export_desktops(self.store, self.tx, payload["desktops"], log=self._log)
         self._log(tr("Shortcuts created: {0}").format(count))
+        try:
+            save_launcher_icon(self.store, self.tx, payload)
+            export_icons(self.store, self.tx)
+        except OSError as exc:
+            self._log(str(exc))
         try:
             self._remove_guest_temporary(self.runner)
         except (CommandError, TimeoutError) as exc:
@@ -1311,6 +1326,7 @@ class Engine:
                     path = self.store.launcher(tx, name)
                     path.unlink(missing_ok=True)
                     path.with_suffix(".tmp").unlink(missing_ok=True)
+                remove_exported_icons(self.store, tx)
                 if not preserve:
                     remove_container_icon(self.store, tx)
                     self._remove_new_image(runner)

@@ -145,6 +145,10 @@ arquivos fica disponível assim que essa instalação termina, ainda na primeira
   o mesmo nome que o compositor dá à janela do app. A ação "App Settings" abre as informações do app
   no mesmo contêiner. Os atalhos acompanham os pacotes instalados e os antigos de cada contêiner
   são apagados.
+- **Ícones no Gerenciador:** o atalho aponta para o ícone em
+  `/var/lib/multipak-waydroid/instances/<id>/…`, fora da pasta pessoal. O Flatpak do MultiPak só
+  tem acesso à pasta pessoal, então o Gerenciador lê esse ícone por um comando no sistema e guarda
+  uma cópia (`icon.png`) com o registro do app.
 - **Atalho do contêiner** (`register_shortcut`): `multipak-waydroid-<id>.desktop`, "Waydroid
   (contêiner)", que liga o Android e roda `show-full-ui`.
 - **Notificações** (`notification_manager.py`): a notificação leva o atalho do contêiner

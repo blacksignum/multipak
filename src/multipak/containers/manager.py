@@ -11,6 +11,7 @@ from dataclasses import asdict, dataclass, fields, replace
 from pathlib import Path
 
 from multipak.containers.environments import OWNER_LABEL
+from multipak.integration.desktop import remove_exported_icons
 from multipak.localization import tr
 from multipak.models import valid_environment_name
 from multipak.process import CommandError
@@ -299,6 +300,8 @@ def remove_container(engine, container, *, remove_home=False, confirmed_applicat
             remove_tree(engine.runner, _home_path(engine.store, container))
         for shortcut in shortcuts:
             shortcut.unlink(missing_ok=True)
+        for tx in references:
+            remove_exported_icons(engine.store, tx, {item.id for item in references})
         for application in appimages:
             if application.exists():
                 shutil.rmtree(application)
@@ -364,5 +367,6 @@ def forget(engine, tx):
             except ValueError:
                 continue
             path.unlink(missing_ok=True)
+        remove_exported_icons(engine.store, tx)
         engine.store.remove_directory(tx)
     return tx

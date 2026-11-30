@@ -5,7 +5,7 @@
 
 import dataclasses
 from pathlib import Path
-from threading import Lock
+from threading import Lock, Thread
 
 from PySide6.QtCore import Property, QProcess, Qt, QTimer, Signal, Slot
 from PySide6.QtWidgets import QApplication
@@ -186,12 +186,6 @@ def inspect_installation(engine, path):
         return PackageInspection(
             package, existing, profiles, dependencies=report, container_names=(name,)
         )
-    from multipak.integration.package_icons import read_package_icon
-
-    icon, suffix = read_package_icon(package, getattr(engine, "cancelled", None))
-    if icon:
-        package = dataclasses.replace(package, icon_data=icon, icon_extension=suffix)
-
     profiles = load_catalog(engine.runner, engine.store.root / "image-catalog.json")
     try:
         existing = tuple(discover(engine.runner, profiles))
@@ -262,6 +256,7 @@ def appimage_environment(engine):
 class LiveInstaller(Welcome):
     operationChanged = Signal()
     logsChanged = Signal()
+    _iconFound = Signal(object)
 
     def __init__(self, path, *, store=None, worker_factory=Worker, inspector=inspect_installation):
         super().__init__()
@@ -287,6 +282,25 @@ class LiveInstaller(Welcome):
         self._close_pending = False
         self.existing = ()
         self.profiles = ()
+        self._iconFound.connect(self._set_icon, Qt.QueuedConnection)
+
+    def _read_icon(self, package):
+        """Read the icon without holding the summary: large packages keep it near the end."""
+        from multipak.integration.package_icons import read_package_icon
+
+        def work():
+            icon, suffix = read_package_icon(package)
+            if icon:
+                self._iconFound.emit((package.path, icon, suffix))
+
+        Thread(target=work, daemon=True).start()
+
+    @Slot(object)
+    def _set_icon(self, found):
+        path, icon, suffix = found
+        if self.package is not None and self.package.path == path and not self.package.icon_data:
+            self.package = dataclasses.replace(self.package, icon_data=icon, icon_extension=suffix)
+            self.dataChanged.emit()
 
     @Property(str, notify=operationChanged)
     def status(self):
@@ -436,6 +450,7 @@ class LiveInstaller(Welcome):
             )
             self._set_state("ready")
             return
+        self._read_icon(self.package)
         self.existing = inspection.existing
         self.profiles = package_profiles(self.package, inspection.environments or ENVIRONMENTS)
         if self.package.kind == "slitaz" and self.package.architecture != "any":

@@ -267,3 +267,37 @@ def test_installer_buttons_complete_retry_or_cancel_a_transaction(
         assert wait(lambda: not window.isVisible())
     finally:
         release_engine(application, engine, window)
+
+
+def test_the_android_summary_draws_the_package_icon(application):
+    import base64
+    from pathlib import Path
+
+    from PySide6.QtCore import QUrl
+    from PySide6.QtGui import QImage
+    from PySide6.QtQml import QQmlComponent, QQmlEngine
+
+    image = QImage(4, 4, QImage.Format_ARGB32)
+    image.fill(0xFF3366FF)
+    path = Path(os.environ.get("TMPDIR", "/tmp")) / "multipak-branch-icon.png"
+    image.save(str(path))
+    data = "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode()
+    path.unlink()
+    import multipak.kirigami as kirigami
+
+    engine = QQmlEngine()
+    component = QQmlComponent(engine)
+    branch = Path(kirigami.__file__).with_name("InstallationBranch.qml")
+    component.setData(
+        b'import QtQuick\nimport "."\nInstallationBranch { iconSource: "' + data.encode() + b'" }',
+        QUrl.fromLocalFile(str(branch.with_name("BranchIconCheck.qml"))),
+    )
+    item = component.create()
+    assert item is not None, component.errors()
+    icon = next(
+        child for child in item.findChildren(QObject) if child.property("requested") is not None
+    )
+    # Loaded from the package's data, without falling back to the generic icon.
+    assert wait(lambda: icon.property("progress") == 1.0)
+    assert not icon.property("failed")
+    assert icon.property("source").toString().startswith("data:image/png")

@@ -11,7 +11,8 @@
 MultiPak installs Linux packages in Distrobox (Podman) containers: one per distribution and
 release, such as `MultiPak-Fedora-43` or `MultiPak-Ubuntu-24.04`. Several applications from the
 same distribution share the same container. Each container has its own home folder, separate from
-yours, and the applications' shortcuts go to the desktop menu. The exception is the AppImage
+yours, and the applications' shortcuts go to the desktop menu, each with its application's icon.
+The exception is the AppImage
 container, which uses your home folder, like any AppImage.
 
 MultiPak only treats as its own the containers **it created itself**. A container created by you,
@@ -53,7 +54,7 @@ containers. [See how to manage Android containers](howwaydroidintegrationworks.m
 - When you uninstall the last application of a MultiPak container, the Manager asks whether you
   also want to remove the container.
 - **Remove container** shows the applications registered in it and asks for confirmation. The
-  shortcuts and records of those applications go with it.
+  shortcuts, icons and records of those applications go with it.
 - The container's home folder is kept unless you check **Also delete the container's home
   folder**. Files outside it, inside the container, are deleted. The distribution's base image is
   kept, so it does not have to be downloaded again.
@@ -140,7 +141,19 @@ Code paths are relative to `src/multipak`.
 - `create` creates an empty container through the same path as installations, with the record
   and rollback on failure.
 
-### 2.5 Removal
+### 2.5 Shortcuts and icons
+
+- After installation, `guest.py` reads, inside the container, the package's shortcuts and the icon
+  the shortcut names, among the package's own files (`/usr/share/icons/…/apps/` or
+  `/usr/share/pixmaps/`): an SVG, or the largest PNG up to 512 px.
+- `desktop.export_icons` copies that icon to `~/.local/share/icons/hicolor/<size>/apps/`, under the
+  name the shortcut uses. An existing icon with that name is not replaced.
+- The record keeps the copied icons (`exported_icons`). They go with the application, unless
+  another installed application uses the same name.
+- The wizard's summary shows the icon read from the package file, in the background and within a
+  limit (8 s or 512 MB). Large packages show the generic icon there.
+
+### 2.6 Removal
 
 - When an application is uninstalled, `uninstall_application` removes the application first. It
   then offers the container if it is MultiPak's (a record, creation by the same installation, or a
@@ -151,7 +164,7 @@ Code paths are relative to `src/multipak`.
   deleted only if MultiPak created it, it is mounted in that container and no other container uses
   it. The base image is not removed.
 
-### 2.6 Renamed or deleted container
+### 2.7 Renamed or deleted container
 
 - Each application installed in a container stores its ID and name. `abandoned()` compares them
   with `podman ps --all`. If the ID no longer exists, or exists under another name, the application
@@ -167,7 +180,7 @@ Code paths are relative to `src/multipak`.
   back (`_reclaim`) the default name or the lowest free one the next time it is used; when deleted,
   the Manager offers to recreate it and reinstall the dependencies.
 
-### 2.7 How this differs from plain Distrobox
+### 2.8 How this differs from plain Distrobox
 
 | Topic | Plain Distrobox | MultiPak |
 | --- | --- | --- |
@@ -177,10 +190,12 @@ Code paths are relative to `src/multipak`.
 | Removing | `distrobox rm` deletes what is asked | checks identity, ownership and applications; keeps the home folder and base image |
 | Home folder | yours, by default | one of its own per container; the AppImage one uses yours |
 
-### 2.8 Troubleshooting
+### 2.9 Troubleshooting
 
 - `podman ps --all --filter label=io.github.multipak.transaction`: MultiPak's containers.
 - `podman inspect <name>`: the labels and ID.
 - `~/.local/share/multipak/installations/environments/<name>/`: the `container.json` and the home
   folder (`home`).
 - `~/.local/share/multipak/installations/<id>/installation.log`: each installation's log.
+- `~/.local/share/icons/hicolor/<size>/apps/`: the copied icons. Each installation's record lists
+  its own in `exported_icons`.

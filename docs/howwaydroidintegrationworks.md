@@ -144,6 +144,10 @@ that installation finishes, still in the first session.
   `StartupWMClass=waydroid.<package>`, the name the compositor gives the app's window. The "App
   Settings" action opens the app's info in the same container. Shortcuts follow the installed
   packages, and each container's stale ones are deleted.
+- **Icons in the Manager:** the shortcut points to the icon in
+  `/var/lib/multipak-waydroid/instances/<id>/…`, outside your home folder. The MultiPak Flatpak
+  can only read your home folder, so the Manager reads that icon with a command on the system and
+  keeps a copy (`icon.png`) with the app's record.
 - **Container shortcut** (`register_shortcut`): `multipak-waydroid-<id>.desktop`, "Waydroid
   (container)", which starts Android and runs `show-full-ui`.
 - **Notifications** (`notification_manager.py`): the notification carries the matching container's

@@ -22,6 +22,8 @@ from multipak.process import Cancelled
 
 LOG = logging.getLogger(__name__)
 
+# The scan runs in the background, after the summary appears. Large packages often keep
+# their icons past this limit: they show the generic icon until the container provides one.
 MAX_SCAN = 512 * 1024 * 1024
 MAX_MEMBERS = 30_000
 MAX_ICON = 1024 * 1024

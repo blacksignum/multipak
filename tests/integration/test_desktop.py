@@ -102,3 +102,126 @@ def test_name_migration_preserves_paths_commands_and_unmanaged_launchers(store, 
         assert path.read_bytes() == expected.encode()
         assert path.stat().st_mode & 0o777 == 0o755
     assert personal.read_text() == "[Desktop Entry]\nName=Personal\nExec=personal\n"
+
+
+PNG_48 = b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\rIHDR" + (48).to_bytes(4, "big") * 2 + b"rest"
+
+
+def _icon_app(store, letter, icon_name="chatgpt", icon=PNG_48, extension=".png"):
+    from multipak.integration.desktop import save_package_icon
+    from multipak.models import Transaction
+
+    tx = Transaction(letter * 32, "Apps", "image", "app", "1.0", "deb", "", status="installed")
+    name = f"multipak-{tx.id}-0.desktop"
+    tx.launchers.append(name)
+    store.save(tx)
+    store.applications.mkdir(parents=True, exist_ok=True)
+    store.launcher(tx, name).write_text(
+        f"[Desktop Entry]\nType=Application\nName=App\nExec=app\nIcon={icon_name}\n"
+    )
+    save_package_icon(store, tx, icon, extension)
+    return tx
+
+
+def test_a_container_icon_joins_the_host_theme_under_its_launcher_name(store):
+    from multipak.integration.desktop import export_icons, remove_exported_icons
+
+    tx = _icon_app(store, "a")
+    export_icons(store, tx)
+    exported = store.applications.parent / "icons/hicolor/48x48/apps/chatgpt.png"
+    assert exported.read_bytes() == PNG_48
+    assert tx.exported_icons == [str(exported)]
+    remove_exported_icons(store, tx)
+    assert not exported.exists()
+
+
+def test_an_icon_already_on_the_host_is_neither_replaced_nor_removed(store):
+    from multipak.integration.desktop import export_icons, remove_exported_icons
+
+    existing = store.applications.parent / "icons/hicolor/128x128/apps/chatgpt.png"
+    existing.parent.mkdir(parents=True)
+    existing.write_bytes(b"theirs")
+    tx = _icon_app(store, "a")
+    export_icons(store, tx)
+    assert tx.exported_icons == []
+    remove_exported_icons(store, tx)
+    assert existing.read_bytes() == b"theirs"
+
+
+def test_a_shared_icon_stays_while_another_installation_uses_it(store):
+    from multipak.integration.desktop import export_icons, remove_exported_icons
+
+    first, second = _icon_app(store, "a"), _icon_app(store, "b")
+    export_icons(store, first)
+    export_icons(store, second)
+    exported = store.applications.parent / "icons/hicolor/48x48/apps/chatgpt.png"
+    remove_exported_icons(store, first)
+    store.remove_directory(first)
+    assert exported.exists()
+    second = next(tx for tx in store.transactions() if tx.id == second.id)
+    remove_exported_icons(store, second)
+    assert not exported.exists()
+
+
+def test_an_svg_icon_is_scalable_and_odd_names_are_ignored(store):
+    from multipak.integration.desktop import export_icons
+
+    tx = _icon_app(store, "a", icon_name="org.example.App", icon=b"<svg/>", extension=".svg")
+    export_icons(store, tx)
+    assert tx.exported_icons == [
+        str(store.applications.parent / "icons/hicolor/scalable/apps/org.example.App.svg")
+    ]
+    other = _icon_app(store, "b", icon_name="../escape")
+    export_icons(store, other)
+    assert other.exported_icons == []
+
+
+def test_the_container_reads_the_icon_its_launcher_names(tmp_path):
+    import base64
+
+    from multipak.integration.guest import launcher_icon
+
+    def make(relative, data):
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        return str(path).replace(str(tmp_path), "")
+
+    desktop = {"content": base64.b64encode(b"[Desktop Entry]\nIcon=demo\n").decode()}
+    files = [
+        make("usr/share/icons/hicolor/48x48/apps/demo.png", PNG_48),
+        make("usr/share/icons/hicolor/256x256/apps/demo.png", PNG_48 + b"256"),
+        make("usr/share/icons/hicolor/256x256/apps/other.png", b"other"),
+        make("opt/demo/demo.png", b"not a theme"),
+    ]
+    import multipak.integration.guest as guest
+
+    original = guest.Path
+    guest.Path = lambda value: original(str(tmp_path) + value)
+    try:
+        found = launcher_icon(files, [desktop])
+        assert base64.b64decode(found["icon"]).endswith(b"256")
+        files.append(make("usr/share/icons/hicolor/scalable/apps/demo.svg", b"<svg/>"))
+        found = launcher_icon(files, [desktop])
+        assert found["icon_extension"] == ".svg"
+        assert launcher_icon(files, []) == {}
+    finally:
+        guest.Path = original
+
+
+def test_the_launcher_icon_replaces_the_guessed_one_only_when_valid(store):
+    import base64
+
+    from multipak.integration.desktop import save_launcher_icon
+
+    tx = _icon_app(store, "a", icon=b"<svg/>", extension=".svg")
+    directory = store.directory(tx.id)
+    save_launcher_icon(
+        store, tx, {"icon": base64.b64encode(b"fake").decode(), "icon_extension": ".png"}
+    )
+    assert (directory / "icon.svg").exists() and not (directory / "icon.png").exists()
+    save_launcher_icon(
+        store, tx, {"icon": base64.b64encode(PNG_48).decode(), "icon_extension": ".png"}
+    )
+    assert (directory / "icon.png").read_bytes() == PNG_48
+    assert not (directory / "icon.svg").exists()

@@ -533,6 +533,8 @@ class Transaction:
     container_id: str = ""
     # A namespaced launcher is journaled BEFORE it is written.
     launchers: list[str] = field(default_factory=list)
+    # Icons MultiPak added to the host's icon theme for those launchers; removed with them.
+    exported_icons: list[str] = field(default_factory=list)
     error: str = ""
     warnings: list[str] = field(default_factory=list)
     container_created: bool = True

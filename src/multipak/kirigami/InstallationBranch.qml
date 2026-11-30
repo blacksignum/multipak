@@ -10,7 +10,7 @@ RowLayout {
     id: branch
     default property alias contents: column.data
     property alias cardName: card.objectName
-    property alias iconSource: icon.source
+    property alias iconSource: icon.requested
     property bool continues: false
     spacing: 0
 
@@ -40,12 +40,26 @@ RowLayout {
         Layout.fillWidth: true
         contentItem: RowLayout {
             spacing: Kirigami.Units.largeSpacing
-            Kirigami.Icon {
+            // An Image, not a Kirigami.Icon: the package's own icon arrives as a data URL.
+            Image {
                 id: icon
+                readonly property url fallback: Qt.resolvedUrl("assets/application.svg")
+                property bool failed: false
+                property url requested
+                source: failed || requested.toString() === "" ? fallback : requested
+                sourceSize.width: Kirigami.Units.iconSizes.large
+                sourceSize.height: Kirigami.Units.iconSizes.large
+                fillMode: Image.PreserveAspectFit
                 Layout.preferredWidth: Kirigami.Units.iconSizes.large
                 Layout.preferredHeight: Kirigami.Units.iconSizes.large
                 Layout.alignment: Qt.AlignTop
                 Accessible.ignored: true
+                onRequestedChanged: failed = false
+                onStatusChanged: {
+                    if (status === Image.Error && source.toString() !== fallback.toString()) {
+                        failed = true;
+                    }
+                }
             }
             ColumnLayout {
                 id: column

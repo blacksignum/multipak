@@ -95,3 +95,43 @@ def application_name(store, transaction):
         except (OSError, UnicodeError, ValueError, configparser.Error):
             continue
     return transaction.package_name
+
+
+# Android launchers point to icons under this folder, which the Flatpak cannot read.
+ANDROID_ICONS = Path("/var/lib/multipak-waydroid/instances")
+MAX_ANDROID_ICON = 2 * 1024 * 1024
+
+
+def cache_android_icons(runner, store, transactions):
+    """Copy each Android app's launcher icon next to its record, read through the host,
+    so the list can show it. Run in the background: it reads files on the host."""
+    for transaction in transactions:
+        if transaction.method != "waydroid":
+            continue
+        try:
+            target = store.directory(transaction.id) / "icon.png"
+        except (OSError, ValueError):
+            continue
+        if target.is_file():
+            continue
+        for name in transaction.launchers:
+            parser = configparser.ConfigParser(interpolation=None, strict=False)
+            try:
+                parser.read(store.launcher(transaction, name), encoding="utf-8")
+                path = Path(parser.get("Desktop Entry", "Icon", fallback=""))
+                if (
+                    not path.is_absolute()
+                    or ".." in path.parts
+                    or path.suffix != ".png"
+                    or not path.is_relative_to(ANDROID_ICONS)
+                    or path.is_file()
+                ):
+                    continue
+                data = runner.run(
+                    ["cat", str(path)], binary=True, timeout=10, output_limit=MAX_ANDROID_ICON
+                )
+                if data.startswith(b"\x89PNG\r\n\x1a\n"):
+                    target.write_bytes(data)
+                    break
+            except Exception:  # noqa: BLE001 - the generic icon is shown instead
+                continue

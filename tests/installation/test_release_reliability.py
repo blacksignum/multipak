@@ -129,3 +129,43 @@ def test_bootstrap_code_is_fixed_on_the_command_line(monkeypatch):
     assert command[5] == source
     assert command[6].endswith("privileged.tar.gz")
     assert not any(arg.endswith("bootstrap_helpers.py") for arg in command)
+
+
+def test_android_icons_the_flatpak_cannot_read_are_copied_through_the_host(store):
+    pytest.importorskip("PySide6")
+    from multipak.kirigami.manager_icons import cache_android_icons
+
+    tx = Transaction(
+        "f" * 32,
+        "",
+        "",
+        "com.example",
+        "1",
+        "apk",
+        "",
+        method="waydroid",
+        android_instance_id="m1",
+        android_package_id="com.example",
+    )
+    name = "multipak-waydroid.m1.com.example.desktop"
+    tx.launchers.append(name)
+    store.save(tx)
+    store.applications.mkdir(parents=True, exist_ok=True)
+    icon = "/var/lib/multipak-waydroid/instances/m1/exchange/icons/com.example.png"
+    store.launcher(tx, name).write_text(f"[Desktop Entry]\nType=Application\nIcon={icon}\n")
+    read = []
+
+    class Host:
+        def run(self, argv, **options):
+            read.append(argv)
+            return b"\x89PNG\r\n\x1a\nimage"
+
+    cache_android_icons(Host(), store, [tx])
+    assert read == [["cat", icon]]
+    assert (store.directory(tx.id) / "icon.png").read_bytes() == b"\x89PNG\r\n\x1a\nimage"
+    # Once copied, it is not read again; a path outside the Android folder never is.
+    cache_android_icons(Host(), store, [tx])
+    store.launcher(tx, name).write_text("[Desktop Entry]\nType=Application\nIcon=/etc/shadow\n")
+    (store.directory(tx.id) / "icon.png").unlink()
+    cache_android_icons(Host(), store, [tx])
+    assert len(read) == 1
