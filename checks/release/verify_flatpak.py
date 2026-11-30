@@ -50,7 +50,9 @@ entry = desktop['Desktop Entry']
 assert entry['Exec'] == 'multipak-open %u'
 assert 'application/vnd.appimage;' in entry['MimeType']
 assert 'application/vnd.debian.binary-package;' in entry['MimeType']
-assert not Path('/app/share/applications/' + actual_id + '.installer.desktop').exists()
+window = configparser.ConfigParser(interpolation=None)
+window.read('/app/share/applications/' + actual_id + '.installer.desktop')
+assert window['Desktop Entry']['NoDisplay'] == 'true' and 'MimeType' not in window['Desktop Entry']
 print(json.dumps({"version": __version__, "app_id": host.APP_ID,
                   "deb_inspection": True, "file_activation_identity": True}))
 """

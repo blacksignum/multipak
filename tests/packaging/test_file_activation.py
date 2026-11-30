@@ -48,8 +48,8 @@ def test_flatpak_exports_one_file_handler_with_the_actual_app_id(tmp_path, monke
     monkeypatch.setattr(module, "PREFIX", tmp_path)
     applications = tmp_path / "share/applications"
     applications.mkdir(parents=True)
-    obsolete = applications / f"{host.APP_ID}.installer.desktop"
-    obsolete.write_text("obsolete")
+    installer = applications / f"{host.APP_ID}.installer.desktop"
+    installer.write_text("from an older build")
     module.install_desktop_files()
     parser = configparser.ConfigParser(interpolation=None)
     parser.optionxform = str
@@ -60,7 +60,15 @@ def test_flatpak_exports_one_file_handler_with_the_actual_app_id(tmp_path, monke
     assert "application/vnd.debian.binary-package;" in entry["MimeType"]
     assert "application/vnd.android.package-archive;" in entry["MimeType"]
     assert entry.get("NoDisplay", "false") == "false"
-    assert not obsolete.exists()
+    # The installer's windows have their own hidden launcher, which opens no files.
+    parser = configparser.ConfigParser(interpolation=None)
+    parser.optionxform = str
+    parser.read(installer)
+    window = parser["Desktop Entry"]
+    assert window["NoDisplay"] == "true"
+    assert window["Icon"] == f"{host.APP_ID}.installer"
+    assert window["StartupWMClass"] == f"{host.APP_ID}.installer"
+    assert "MimeType" not in window and "%" not in window["Exec"]
     monkeypatch.setattr(host, "is_flatpak", lambda: True)
     assert host.installer_desktop_id() == host.APP_ID
     manifest = json.loads((ROOT / "packaging/io.github.blacksignum.multipak.json").read_text())

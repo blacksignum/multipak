@@ -21,7 +21,10 @@ def configure_application(app, *, manager=False):
     display = tr("Manager") if manager else tr("Installer")
     app.setApplicationName(desktop_id)
     app.setApplicationDisplayName(tr("Application {0} — MultiPak").format(display))
-    app.setDesktopFileName(desktop_id)
+    # In the Flatpak both windows share the sandbox ID, which opens files; the installer's
+    # windows still name their own hidden launcher, so the taskbar shows the installer icon.
+    window_id = desktop_id if manager or not host.is_flatpak() else f"{host.APP_ID}.installer"
+    app.setDesktopFileName(window_id)
     asset = Path(__file__).with_name("assets") / f"multipak-{role}.svg"
     icon_name = f"{host.APP_ID}.{role}" if host.is_flatpak() else f"io.github.multipak.{role}"
     app.setWindowIcon(QIcon.fromTheme(icon_name, QIcon(str(asset))))

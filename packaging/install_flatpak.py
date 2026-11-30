@@ -56,8 +56,16 @@ def install_desktop_files():
     target = PREFIX / "share/applications" / f"{APP_ID}.desktop"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text, encoding="utf-8")
-    # Remove stale exports if the build tree is reused.
-    (target.parent / f"{APP_ID}.installer.desktop").unlink(missing_ok=True)
+    # The installer's windows carry this ID, so the taskbar shows the installer's icon. It is
+    # hidden and opens no files: file activation stays with the sandbox app ID above.
+    window = "".join(
+        line + "\n"
+        for line in installer.replace("io.github.multipak.installer", f"{APP_ID}.installer")
+        .replace("Exec=multipak-installer %u", "Exec=multipak-installer")
+        .splitlines()
+        if not line.startswith("MimeType=")
+    )
+    (target.parent / f"{APP_ID}.installer.desktop").write_text(window, encoding="utf-8")
 
 
 def main():
