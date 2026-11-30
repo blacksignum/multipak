@@ -1,12 +1,12 @@
-# MultiPak 1.1.0
+<p align="center"><img src="src/multipak/kirigami/assets/multipak.svg" alt="MultiPak" width="128"></p>
 
-[English](README.md) | **Português (Brasil)**
+<h1 align="center">MultiPak 1.1.0</h1>
 
-**MultiPak**
+<p align="center"><a href="README.md">English</a> | <strong>Português (Brasil)</strong></p>
 
-O MultiPak é uma ferramenta gráfica para sistemas Linux atômicos que instala pacotes
-em vários formatos sem alterar o sistema base. Basta abrir um arquivo de pacote e o
-Assistente de Instalação cuida do resto.
+<p align="center"><strong>MultiPak</strong></p>
+
+<p align="center">O MultiPak é uma ferramenta gráfica para sistemas Linux atômicos que instala pacotes em vários formatos sem alterar o sistema base. Basta abrir um arquivo de pacote e o Assistente de Instalação cuida do resto.</p>
 
 ## Recursos
 
