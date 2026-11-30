@@ -4,9 +4,9 @@
 
 <p align="center"><a href="README.md">English</a> | <strong>Português (Brasil)</strong></p>
 
-<p align="center"><strong>MultiPak</strong></p>
-
 <p align="center">O MultiPak é uma ferramenta gráfica para sistemas Linux atômicos que instala pacotes em vários formatos sem alterar o sistema base. Basta abrir um arquivo de pacote e o Assistente de Instalação cuida do resto.</p>
+
+<br>
 
 ## Recursos
 
@@ -25,7 +25,11 @@
 - **Procura uma alternativa em Flatpak** na sua loja de aplicativos (Bazaar, GNOME
   Software ou KDE Discover) antes da instalação.
 
-### Pacotes suportados
+<br>
+
+## Pacotes suportados
+
+<div align="center">
 
 | Pacote | Extensões | Como funciona |
 | :---: | :---: | :---: |
@@ -44,28 +48,28 @@
 | AppImage (tipos 1 e 2) | `.AppImage` | [↗](docs/howappimagecompatibilityworks.pt-BR.md) |
 | Android | `.apk`\*, `.apkm`, `.apks`, `.xapk` | [↗](docs/howandroidcompatibilityworks.pt-BR.md) |
 
+</div>
+
 \* Pacotes do Alpine e aplicativos Android usam a mesma extensão `.apk`; o MultiPak os
 diferencia pelo conteúdo.
 
+<br>
+
 ## Capturas de tela
 
-### Gerenciador de Aplicativos
 <p align="center"><img src="docs/screenshots/1.1.0/application-manager.png" alt="Gerenciador de Aplicativos"></p>
 
-### Assistente de Instalação
 <p align="center"><img src="docs/screenshots/1.1.0/installation-welcome.png" alt="Assistente de Instalação"></p>
 
-### Configurações da instalação
 <p align="center"><img src="docs/screenshots/1.1.0/installation-settings.png" alt="Configurações da instalação"></p>
 
-### Resumo da instalação
 <p align="center"><img src="docs/screenshots/1.1.0/installation-summary.png" alt="Resumo da instalação"></p>
 
-### Instalação em andamento
 <p align="center"><img src="docs/screenshots/1.1.0/installation-progress.png" alt="Instalação em andamento"></p>
 
-### Instalação concluída
 <p align="center"><img src="docs/screenshots/1.1.0/installation-completed.png" alt="Instalação concluída"></p>
+
+<br>
 
 ## Instalação
 
@@ -77,12 +81,16 @@ O MultiPak é um único Flatpak, com o Assistente de Instalação e o Gerenciado
 
 Ou, no terminal: `flatpak install --user multipak-1.1.0-x86_64.flatpak`
 
+<br>
+
 ## Atualizações
 
 As atualizações assinadas chegam pela sua loja de aplicativos, como em qualquer outro
 Flatpak. O MultiPak avisa quando sai uma versão nova, e você pode pedir para ser lembrado
 depois. Uma atualização de segurança obrigatória bloqueia novas instalações até o MultiPak
 ser atualizado; você ainda pode ver e desinstalar seus aplicativos.
+
+<br>
 
 ## Compatibilidade
 
@@ -106,6 +114,8 @@ configurações do Waydroid do sistema; criar um contêiner pede autorização e
 Android. A tradução ARM opcional está disponível para o Android 13 em x86_64.
 [Veja como funciona a integração com o Waydroid](docs/howwaydroidintegrationworks.pt-BR.md).
 
+<br>
+
 ## Avisos importantes
 
 - Instale pacotes apenas de fontes em que você confia. Os contêineres Distrobox e os snaps
@@ -120,6 +130,8 @@ Android. A tradução ARM opcional está disponível para o Android 13 em x86_64
   contêiner. A pasta pessoal dele é mantida, a menos que você escolha o contrário.
   [Veja como o MultiPak gerencia os contêineres](docs/howcontainermanagementworks.pt-BR.md).
 
+<br>
+
 ## Documentação
 
 Estes documentos estão em inglês.
@@ -128,6 +140,8 @@ Estes documentos estão em inglês.
 - [Como contribuir](CONTRIBUTING.md)
 - [Desenvolvimento local](docs/development.md)
 - [Arquitetura](docs/architecture.md)
+
+<br>
 
 ## Licença
 

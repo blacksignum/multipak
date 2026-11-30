@@ -4,9 +4,9 @@
 
 <p align="center"><strong>English</strong> | <a href="README.pt-BR.md">Português (Brasil)</a></p>
 
-<p align="center"><strong>MultiPak</strong></p>
-
 <p align="center">MultiPak is a graphical tool for atomic Linux systems that installs packages in multiple formats without modifying the base system. Just open a package file, and the Installation Wizard handles the rest.</p>
+
+<br>
 
 ## Features
 
@@ -24,7 +24,11 @@
 - **Looks for a Flatpak alternative** in your app store (Bazaar, GNOME Software or KDE
   Discover) before you install.
 
-### Supported packages
+<br>
+
+## Supported packages
+
+<div align="center">
 
 | Package | Extensions | How it works |
 | :---: | :---: | :---: |
@@ -43,28 +47,28 @@
 | AppImage (types 1 and 2) | `.AppImage` | [↗](docs/howappimagecompatibilityworks.md) |
 | Android | `.apk`\*, `.apkm`, `.apks`, `.xapk` | [↗](docs/howandroidcompatibilityworks.md) |
 
+</div>
+
 \* Alpine packages and Android apps share the `.apk` extension; MultiPak tells them apart
 by their contents.
 
+<br>
+
 ## Screenshots
 
-### Application Manager
 <p align="center"><img src="docs/screenshots/1.1.0/application-manager.png" alt="Application Manager"></p>
 
-### Installation Wizard
 <p align="center"><img src="docs/screenshots/1.1.0/installation-welcome.png" alt="Installation Wizard"></p>
 
-### Installation settings
 <p align="center"><img src="docs/screenshots/1.1.0/installation-settings.png" alt="Installation settings"></p>
 
-### Installation summary
 <p align="center"><img src="docs/screenshots/1.1.0/installation-summary.png" alt="Installation summary"></p>
 
-### Installation progress
 <p align="center"><img src="docs/screenshots/1.1.0/installation-progress.png" alt="Installation progress"></p>
 
-### Installation completed
 <p align="center"><img src="docs/screenshots/1.1.0/installation-completed.png" alt="Installation completed"></p>
+
+<br>
 
 ## Installation
 
@@ -77,12 +81,16 @@ Manager.
 
 Or, in a terminal: `flatpak install --user multipak-1.1.0-x86_64.flatpak`
 
+<br>
+
 ## Updates
 
 Signed updates arrive through your app store, like any other Flatpak. MultiPak tells you
 when a new version is out, and you can ask to be reminded later. A required security
 update blocks new installations until MultiPak is updated; you can still see and
 uninstall your applications.
+
+<br>
 
 ## Compatibility
 
@@ -106,6 +114,8 @@ of the system's Waydroid; creating one asks for authorization and downloads Andr
 Optional ARM translation is available for Android 13 on x86_64.
 [See how the Waydroid integration works](docs/howwaydroidintegrationworks.md).
 
+<br>
+
 ## Important notes
 
 - Install packages only from sources you trust. Distrobox containers and snaps share your
@@ -119,12 +129,16 @@ Optional ARM translation is available for Android 13 on x86_64.
   container. Its home folder is kept unless you choose otherwise.
   [See how MultiPak manages containers](docs/howcontainermanagementworks.md).
 
+<br>
+
 ## Documentation
 
 - [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md)
 - [Local development](docs/development.md)
 - [Architecture](docs/architecture.md)
+
+<br>
 
 ## License
 
