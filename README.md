@@ -82,25 +82,21 @@ uninstall your applications.
 
 ## Compatibility
 
-MultiPak focuses on Universal Blue (Bazzite, Aurora, and Bluefin) and Fedora Atomic
-Desktops (Silverblue and Kinoite). It is developed on Bazzite and tested on all of them.
-It may also work on openSUSE (Kalpa and Aeon) and KDE Linux, but it has not been tested
-there yet.
+MultiPak focuses on Universal Blue (Bazzite, Aurora and Bluefin) and Fedora Atomic Desktops
+(Silverblue and Kinoite). It is developed on Bazzite and tested on all of them. It may also
+work on openSUSE (Kalpa and Aeon), KDE Linux and other distributions, including non-atomic
+ones, but has not been tested there yet.
 
-Other Linux distributions, including non-atomic ones, may work if they have Distrobox 1.8
-or later and rootless Podman. On rpm-ostree systems without Distrobox, MultiPak offers to
-install it; this may ask for your password and needs a restart.
+Some formats need more than what the Flatpak already provides:
 
-Direct RPM installation, without a container, is available only on rpm-ostree systems.
-
-Snaps only need bubblewrap, which Flatpak already requires; snapd is not used. Before
-installing a snap, MultiPak says what it cannot provide for it.
-
-Android apps need Waydroid, a Wayland session, systemd and PolicyKit. MultiPak creates
-its own Android 13 or Android 11 containers and neither initializes nor changes the settings
-of the system's Waydroid; creating one asks for authorization and downloads Android images.
-Optional ARM translation is available for Android 13 on x86_64.
-[See how the Waydroid integration works](docs/howwaydroidintegrationworks.md).
+- **Distribution packages:** Distrobox 1.8 and Podman 5 or later, running without root.
+  On rpm-ostree systems without Distrobox, MultiPak offers to install it; this may ask for
+  your password and needs a restart.
+- **RPM without a container:** rpm-ostree systems only.
+- **Android apps:** Waydroid and a Wayland session. On rpm-ostree systems without Waydroid,
+  MultiPak offers to install it; this may ask for your password and needs a restart.
+  Creating a container asks for your password and downloads Android images.
+  [See how the Waydroid integration works.](docs/howwaydroidintegrationworks.md)
 
 ## Important notes
 

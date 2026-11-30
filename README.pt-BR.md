@@ -84,23 +84,19 @@ ser atualizado; você ainda pode ver e desinstalar seus aplicativos.
 
 O MultiPak é voltado ao Universal Blue (Bazzite, Aurora e Bluefin) e aos Fedora Atomic
 Desktops (Silverblue e Kinoite). É desenvolvido no Bazzite e testado em todas essas
-distribuições. Também pode funcionar no openSUSE (Kalpa e Aeon) e no KDE Linux, mas
-ainda não foi testado nelas.
+distribuições. Também pode funcionar no openSUSE (Kalpa e Aeon), no KDE Linux e em outras
+distribuições, inclusive as não atômicas, mas ainda não foi testado nelas.
 
-Outras distribuições Linux, inclusive as não atômicas, podem funcionar se tiverem o Distrobox
-1.8 ou mais recente e o Podman sem root. Em sistemas rpm-ostree sem o Distrobox, o MultiPak
-oferece instalá-lo; isso pode pedir sua senha e exige reiniciar.
+Alguns formatos precisam de mais do que o próprio Flatpak já oferece:
 
-A instalação direta de RPM, sem contêiner, só está disponível em sistemas rpm-ostree.
-
-Os snaps só precisam do bubblewrap, que o Flatpak já exige; o snapd não é usado. Antes de
-instalar um snap, o MultiPak informa o que não consegue oferecer a ele.
-
-Os aplicativos Android precisam do Waydroid, de uma sessão Wayland, do systemd e do PolicyKit.
-O MultiPak cria os próprios contêineres Android 13 ou Android 11 e não inicializa nem muda as
-configurações do Waydroid do sistema; criar um contêiner pede autorização e baixa as imagens do
-Android. A tradução ARM opcional está disponível para o Android 13 em x86_64.
-[Veja como funciona a integração com o Waydroid](docs/howwaydroidintegrationworks.pt-BR.md).
+- **Pacotes de distribuição:** Distrobox 1.8 e Podman 5 ou mais recentes, sem root.
+  Em sistemas rpm-ostree sem o Distrobox, o MultiPak oferece instalá-lo; isso pode pedir
+  sua senha e exige reiniciar.
+- **RPM sem contêiner:** só em sistemas rpm-ostree.
+- **Aplicativos Android:** Waydroid e sessão Wayland. Em sistemas rpm-ostree sem o Waydroid,
+  o MultiPak oferece instalá-lo; isso pode pedir sua senha e exige reiniciar.
+  Criar um contêiner pede sua senha e baixa as imagens do Android.
+  [Veja como funciona a integração com o Waydroid.](docs/howwaydroidintegrationworks.pt-BR.md)
 
 ## Avisos importantes
 
