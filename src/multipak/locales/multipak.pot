@@ -1497,7 +1497,10 @@ msgstr ""
 msgid "List of dependencies declared by the package"
 msgstr ""
 
-msgid "Loading Android environments…"
+msgid "Loading Distrobox containers…"
+msgstr ""
+
+msgid "Loading Waydroid containers…"
 msgstr ""
 
 msgid "Loading containers…"

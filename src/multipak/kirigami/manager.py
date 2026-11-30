@@ -1225,8 +1225,11 @@ class Manager(QObject):
                     for tx in txs
                 }
             for tx in txs:
-                if tx.package_name in found:
-                    results[tx.id] = found[tx.package_name]
+                check = found.get(tx.package_name)
+                # Without fresh package lists, a source the package added (as Chrome
+                # and others do) is not known yet: only a refreshed check may say none.
+                if check is not None and (refresh or check.status != "no-source"):
+                    results[tx.id] = check
         return results
 
     @Slot()

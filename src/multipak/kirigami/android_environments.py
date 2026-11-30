@@ -412,7 +412,7 @@ class AndroidEnvironments(QObject):
         self._error = False
         self._progress = -1
         self._status = {
-            "refresh": tr("Loading Android environments…"),
+            "refresh": tr("Loading Waydroid containers…"),
             "details": tr("Loading containers…"),
             "create": tr("Creating the Android container…"),
             "start": tr("Starting the Android container…"),

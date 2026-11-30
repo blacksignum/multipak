@@ -3061,9 +3061,6 @@ msgstr "Instalando o aplicativo Android…"
 msgid "Invalid Android environment ID."
 msgstr "Identificador de ambiente Android inválido."
 
-msgid "Loading Android environments…"
-msgstr "Carregando ambientes Android…"
-
 msgid "More options"
 msgstr "Mais opções"
 
@@ -3831,6 +3828,12 @@ msgstr "Ação de contêiner inválida."
 
 msgid "Loading containers…"
 msgstr "Carregando contêineres…"
+
+msgid "Loading Distrobox containers…"
+msgstr "Carregando contêineres Distrobox…"
+
+msgid "Loading Waydroid containers…"
+msgstr "Carregando contêineres Waydroid…"
 
 msgid "MultiPak containers"
 msgstr "Contêineres MultiPak"

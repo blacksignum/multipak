@@ -178,7 +178,9 @@ class DistroboxContainers(QObject):
         self.stopStats()
         self._mode, self._error, self._logs = mode, False, ""
         self._status = (
-            tr("Loading containers…") if mode == "refresh" else tr("Working on the container…")
+            tr("Loading Distrobox containers…")
+            if mode == "refresh"
+            else tr("Working on the container…")
         )
         self._result = (False, tr("The operation was not completed."))
         worker = self.worker_factory(self.store, operation, self)

@@ -691,3 +691,15 @@ def test_update_all_lists_the_bases_each_snap_uses_at_the_end(manager, monkeypat
     assert "Updated: browser" in manager.status
     assert [row["title"] for row in manager.rows[2:]] == ["browser"]
     assert list(bases(manager)) == ["core24"]
+
+
+def test_only_a_check_with_fresh_lists_says_there_is_no_update_source(mixed):
+    # A package may add its own repository (as Chrome does), unknown until the lists
+    # are downloaded again: the quick check leaves it as not checked.
+    mixed.package_checker = lambda runner, name, kind, packages, refresh=False: {
+        package: PackageCheck("no-source", "1.0") for package in packages
+    }
+    transactions = mixed.store.transactions()
+    gimp = next(tx for tx in transactions if tx.package_name == "Gimp")
+    assert gimp.id not in mixed._check_packages(None, transactions, False)
+    assert mixed._check_packages(None, transactions, True)[gimp.id].status == "no-source"
