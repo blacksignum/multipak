@@ -22,8 +22,7 @@
   1.6.3 runtime. You can create separate Android 11 or 13 containers, each with its own
   apps and data, and manage them directly in the Application Manager. Waydroid must be
   installed on your system; MultiPak neither initializes it nor changes its settings.
-- Android apps have desktop shortcuts and follow the desktop language, time zone
-  and light or dark theme. The Android 13 profile supports desktop notifications.
+- Android apps follow the desktop language, time zone and light or dark theme.
 - For each Android app, choose whether the mouse acts as touch input and arrow keys
   act as swipe gestures.
 - File transfer now works between Android and Linux: send files from the Application
